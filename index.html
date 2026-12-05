@@ -2784,7 +2784,7 @@ function progressHTML(){
   return `<section>${PUB()?'':'<div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button class="back" data-act="sess-open">Session view &rsaquo;</button></div>'}<h1>See My Progress</h1><p class="sub" style="margin-bottom:10px">From your personal check-ins, diary and mood checks. Stays on this device.</p>${seg}${chart}${meter}${why}${act}
   <div class="card" style="margin-bottom:12px"><h2>Progress Report</h2><p class="muted" style="font-size:14px;margin:-4px 0 10px">Covers the range picked above, with graphs over time and your patterns.</p><label class="lab" for="pname">Name on the report (optional)</label><input id="pname" class="ta" type="text" maxlength="40" autocomplete="off" data-pname="1" value="${esc(S.pname||'')}" style="margin-bottom:10px"><label class="lab" for="remail">Email my report to (optional)</label><div class="emrow"><input id="remail" class="ta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="name@example.com" value="${esc(repEmail())}"><button class="btn" data-act="pdfmail">Send</button></div><p class="emnote">Sent from your own email app, only when you tap Send. Email is not always private, so send only to someone you trust.</p><div class="pdfrow"><button class="btn ghost" data-act="pdf">Download PDF</button><button class="btn ghost" data-act="pdfshare">Print or share</button></div><p id="pdfmsg" class="muted" style="font-size:14px;margin:8px 0 0" role="status"></p></div>
   ${backupCard()}<div class="card" style="margin-bottom:12px"><h2>Share With My Therapist</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Saves one file with your check-ins, mood checks and diary so your therapist can see your progress. You choose who gets it. Nothing is sent on its own.</p><button class="btn ghost" data-act="pdata">Save a Data File</button><p id="pdmsg" class="muted" style="font-size:14px;margin:8px 0 0" role="status"></p></div>
-  <div class="card" style="margin-bottom:12px"><h2>Help Make This Better</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Tell us what worked, what confused you, or what you would change. Please leave out private details.</p><a class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="mailto:${esc(TX.fbmail||'')}?subject=${encodeURIComponent('My Pocket Therapy Companion feedback')}&body=${encodeURIComponent('What worked, what was confusing, or what you would change:\n\n(Please do not include private details.)')}">Give Feedback</a></div>
+  <div class="card" style="margin-bottom:12px"><h2>Help Make This Better</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Tell us what worked, what confused you, or what you would change. Please leave out private details.</p><button class="btn ghost" style="flex:1" data-act="fb-open">Give Feedback</button></div>
   <p class="muted" style="font-size:14px;margin:0 0 10px">${LEGAL_SHORT} <button class="back" style="min-height:0;padding:0;font-size:inherit" data-act="open-about">Read the full terms</button></p></section>`;
 }
 function pdfHead(P,title,sub){
@@ -3195,6 +3195,16 @@ function evHTML(){
   const dt=`<div class="card" style="padding:2px 14px"><div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:20px">🔒</span><div><b style="font-size:15px">No Names</b><div style="font-size:14px;color:var(--muted);line-height:1.35">Initials only. No account, email or sign-in.</div></div></div><div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:20px">📱</span><div><b style="font-size:15px">Stays On Your Phone</b><div style="font-size:14px;color:var(--muted);line-height:1.35">Saved on this device. Nothing is sent unless you choose to share.</div></div></div><div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)"><span style="font-size:20px">🛡️</span><div><b style="font-size:15px">When You Share</b><div style="font-size:14px;color:var(--muted);line-height:1.35">${PUB()?'Only what you choose to send leaves your phone. Once you send a report or file, the person you send it to controls their copy, and email is not always private. This beta is for testing, so please use initials only and leave out private health details.':'Only what you choose to share goes to your therapist, Rick Williams, at My Serenity Mental Wellness. What you share is handled under the clinic\'s confidentiality and privacy practices for clients. This beta is for testing, so please share only initials and leave out private health details.'}</div></div></div><div style="display:flex;gap:12px;padding:10px 0;"><span style="font-size:20px">🗑️</span><div><b style="font-size:15px">You Are In Control</b><div style="font-size:14px;color:var(--muted);line-height:1.35">Never sold or used for ads. Delete everything anytime in About and Terms.</div></div></div></div>`;
   return `<section><button class="back" data-act="ev-close">&lsaquo; Home</button><h1 style="margin-bottom:8px">Research and Your Data</h1><div style="display:flex;gap:4px;padding:4px;background:var(--chip-bg,#e3ecec);border-radius:12px;margin:0 0 10px">${tab('ev','The Research')}${tab('data','Your Data')}</div>${evSec==='ev'?ev:dt}<button class="back" data-act="open-about" style="margin-top:10px;font-size:14px">About and Terms ›</button></section>`;
 }
+const FBQ=[['good','What worked well?','For example: the breathing, the questions, the reports'],['hard','What was confusing or hard?','For example: a screen, a word, a button'],['change','What would you add or change?',''],['bug','Did anything break or look wrong?','Which screen, and what happened']];
+function fbKeep(){FBQ.forEach(q=>{const e=$('#fb-'+q[0]);if(e)fbD[q[0]]=e.value})}
+function fbText(){const L=[];if(fbD.ease)L.push('Ease of use: '+fbD.ease+' of 5');FBQ.forEach(q=>{const v=(fbD[q[0]]||'').trim();if(v)L.push(q[1]+' '+v)});if(!L.length)return '';return 'My Pocket Therapy Companion beta feedback'+(S.id?' ('+S.id+')':'')+'\n\n'+L.join('\n\n')+'\n\nPhone: '+(/iPhone|iPad/.test(navigator.userAgent)?'iPhone':/Android/.test(navigator.userAgent)?'Android':'other')}
+function fbHTML(){
+  return `<section><button class="back" data-act="fb-close">&lsaquo; Back</button><h1>Give Feedback</h1><p class="sub" style="margin-bottom:12px">Help make this better. Answer any you like. Please leave out private or health details.</p>
+  <div class="card" style="margin-bottom:12px"><label class="lab">How easy was it to use?</label><div class="chips" style="margin:6px 0 4px">${[1,2,3,4,5].map(n=>`<button class="chip${fbD.ease===String(n)?' on':''}" aria-pressed="${fbD.ease===String(n)}" data-act="fb-ease" data-v="${n}">${n}</button>`).join('')}</div><p class="muted" style="font-size:13px;margin:0">1 is very hard, 5 is very easy.</p></div>
+  ${FBQ.map(q=>`<div class="card" style="margin-bottom:12px"><label class="lab" for="fb-${q[0]}">${q[1]}</label><textarea id="fb-${q[0]}" class="ta" rows="3" maxlength="600" placeholder="${esc(q[2])}">${esc(fbD[q[0]]||'')}</textarea></div>`).join('')}
+  <div class="card" style="margin-bottom:12px"><h2 style="margin-bottom:6px">Send It</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Opens your own Messages or email app with your answers filled in. Nothing is sent until you tap send there.</p><div class="stack" style="gap:8px"><button class="btn" data-act="fb-send" data-v="text">Text it to Rick</button><button class="btn ghost" data-act="fb-send" data-v="email">Email it</button><button class="back" data-act="fb-send" data-v="copy" style="font-size:14px">Copy my answers</button></div><p id="fbmsg" class="muted" role="status" style="font-size:14px;margin:8px 0 0"></p></div>
+  <p class="muted" style="font-size:13px;margin:0 0 12px">Not for emergencies. In crisis, call or text 988. In danger, call 911.</p></section>`;
+}
 function aboutHTML(){
   const cred=esc(TX.disc);
   return `<section><button class="back" data-act="about-back">&lsaquo; Home</button><h1>About, Terms and Privacy</h1>
@@ -3215,7 +3225,7 @@ function aboutHTML(){
   <li><b>Reports you send.</b> PDF reports are made on your device. Emailing one uses your own email app; we never send, receive or see it. The email address you type is saved only on this device. Email is not always private, and once sent, the person you chose controls their copy.</li>
   <li><b>Children and California residents.</b> We do not knowingly collect personal information from anyone, including children under 13. Because we collect and sell nothing, there is no personal data for us to access, delete or opt you out of, but you can contact us with questions.</li></ul></details>
   <div class="card" style="margin-bottom:12px"><h2>Who Made It</h2><p style="margin:0 0 8px">${cred}</p><p class="muted" style="margin:0 0 10px;font-size:14px">Text or call <b style="color:var(--ink)">${TX.show}</b> (California only). Not for emergencies or private health details.</p><div style="display:flex;gap:8px"><a class="btn ghost" style="flex:1" href="sms:${TX.tel}" target="_blank" rel="noopener">Text</a><a class="btn ghost" style="flex:1" href="tel:${TX.tel}" target="_blank" rel="noopener">Call</a></div></div>
-  <div class="card" style="margin-bottom:12px"><h2>Help Make This Better</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Tell us what worked, what confused you, or what you would change. Please leave out private details.</p><div style="display:flex"><a class="btn ghost" style="flex:1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center" href="mailto:${esc(TX.fbmail||'')}?subject=${encodeURIComponent('My Pocket Therapy Companion feedback')}&body=${encodeURIComponent('What worked, what was confusing, or what you would change:\n\n(Please do not include private details.)')}">Give Feedback</a></div></div>
+  <div class="card" style="margin-bottom:12px"><h2>Help Make This Better</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Tell us what worked, what confused you, or what you would change. Please leave out private details.</p><div style="display:flex"><button class="btn ghost" style="flex:1" data-act="fb-open">Give Feedback</button></div></div>
   <p class="muted" style="font-size:12.5px;margin:0 0 12px">Mood and worry questions are adapted from public screening tools and are not a diagnosis. Effective November 22, 2026.</p>
   <div class="stack"><button class="btn ghost" data-act="wipe">${confirmWipe?'Tap again to delete everything':'Delete all my entries'}</button><button class="back" data-act="mode-client" style="font-size:14px;color:var(--muted)">${S.client?'Switch to personal mode':'I am working with Rick as my therapist'}</button></div></section>`;
 }
@@ -3250,7 +3260,7 @@ const pubFix=h=>h
  .replace('Your therapist will see this. It helps shape how therapy fits you.','Thank you.');
 
 
-let aboutOpen=false,introAck=true,sessOpen=false,evdOpen=false;
+let aboutOpen=false,introAck=true,sessOpen=false,evdOpen=false,fbOpen=false,fbD={};
 /* ---------- helper coach window before exercises ---------- */
 const COACH={
  breath:['Breathing out slowly can lower your heart rate and help your body shift out of alarm mode.','Studies of slow breathing show small to moderate drops in anxiety and stress.'],
@@ -3354,6 +3364,7 @@ function render(){
   if(aboutOpen)h=aboutHTML();
   if(evOpen)h=evHTML();
   if(lsnOpen)h=lsnHTML();
+  if(fbOpen)h=fbHTML();
   if(PUB())h=pubFix(h);
   micStop();$('#view').innerHTML=h;micDecorate();
   syncIntro();syncCoach();pnSync();spkSync();document.body.classList.toggle('pnmode',view==='calm'&&calmMode==='panic');document.body.classList.toggle('inflow',!!flow);
@@ -3361,7 +3372,7 @@ function render(){
   const tb=document.querySelector('.tab[data-v="session"]');if(tb){const w='Progress';if(tb.lastChild&&tb.lastChild.nodeType===3)tb.lastChild.nodeValue=w}
 }
 let celD=null;
-function go(v){celD=null;actOpen=false;aboutOpen=false;relHub=false;growthOpen=false;sooReady=moveOk=false;view=v;flow=null;calmMode=null;showIntro=false;confirmWipe=false;try{if(location.hash!=='#'+v)location.hash=v}catch(e){}render();window.scrollTo(0,0)}
+function go(v){fbOpen=false;celD=null;actOpen=false;aboutOpen=false;relHub=false;growthOpen=false;sooReady=moveOk=false;view=v;flow=null;calmMode=null;showIntro=false;confirmWipe=false;try{if(location.hash!=='#'+v)location.hash=v}catch(e){}render();window.scrollTo(0,0)}
 window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='client'||h==='personal'){S.client=h==='client';persist();aboutOpen=false;go('check-in');toast(S.client?'Therapy client mode':'Personal mode');return}if(h==='weekly')h='diary';if(TABS.includes(h)&&h!==view)go(h)});
 function advance(){refreshSteps();flow.i++;refreshSteps();if(flow.i===flow.steps.length)finalize();render();window.scrollTo(0,0)}
 function finalize(){
@@ -3398,7 +3409,7 @@ function finalize(){
 }
 function syncNext(){const b=$('#nx');if(!b||!flow)return;b.disabled=!stepValid(flow.steps[flow.i],flow.data)}
 const ACTS={
-  tab:v=>{sessOpen=false;evdOpen=false;go(v)},
+  tab:v=>{sessOpen=false;evdOpen=false;aboutOpen=false;go(v)},
   'start-checkin':()=>{if(needId())return;flow={kind:'checkin',steps:checkinSteps({}),i:0,data:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
   'start-tx':()=>{if(needId())return;flow={kind:'tx',steps:txSteps(),i:0,data:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
   'rel-open':()=>{if(needId())return;relHub=true;render();window.scrollTo(0,0)},
@@ -3515,6 +3526,7 @@ const ACTS={
   pal:v=>{try{localStorage.setItem('ptph-pal',v)}catch(e){}document.documentElement.dataset.pal=v;document.documentElement.dataset.theme='light';const y=window.scrollY;render();window.scrollTo(0,y);toast((PALS.find(x=>x[0]===v)||PALS[0])[1])},
   'nv-roll':()=>{let i;do{i=Math.floor(Math.random()*NOVEL.length)}while(NOVEL.length>1&&i===av.nv);av.nv=i;try{flipSnd()}catch(e){}const y=window.scrollY;render();window.scrollTo(0,y)},
   'evd-t':(v,k,el)=>{let a=evdGet();const on=!a.includes(v);a=on?a.concat(v):a.filter(x=>x!==v);evdSet(a);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);document.querySelectorAll('.evdn').forEach(x=>x.textContent=evdCount());if(on){try{areSnd(a.length===EVD.length)}catch(e){}if(a.length===EVD.length)toast('All seven today. Well done.')}},
+  'fb-open':()=>{fbOpen=true;fbD={};render();window.scrollTo(0,0)},'fb-close':()=>{fbOpen=false;render();window.scrollTo(0,0)},'fb-ease':v=>{fbD.ease=v;fbKeep();render()},'fb-send':v=>{fbKeep();const t=fbText();if(!t){const m=$('#fbmsg');if(m)m.textContent='Add at least one answer first.';return}if(v==='copy'){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{const m=$('#fbmsg');if(m)m.textContent='Copied. Paste it into a text or email to Rick.'}).catch(()=>{const m=$('#fbmsg');if(m)m.textContent='Copy is not available here.'});return}location.href=v==='text'?'sms:'+TX.tel+'&body='+encodeURIComponent(t):'mailto:'+encodeURIComponent(TX.fbmail||'')+'?subject='+encodeURIComponent('My Pocket Therapy Companion feedback')+'&body='+encodeURIComponent(t)},
   'evd-open':()=>{evdOpen=true;go('check-in');window.scrollTo(0,0)},
   'evd-close':()=>{evdOpen=false;render();window.scrollTo(0,0)},
   pdata:()=>{saveData(false)},pbackup:()=>{saveData(true)},
@@ -3556,7 +3568,7 @@ const ACTS={
   'lsn-step':v=>{lsnStep=+v;render()},
   'ev-pick':v=>{evPick=+v;render()},
   'ev-sec':v=>{evSec=v;render();window.scrollTo(0,0)},
-  'open-about':()=>{aboutOpen=true;evOpen=false;showIntro=false;render();window.scrollTo(0,0)},
+  'open-about':()=>{fbOpen=false;aboutOpen=true;evOpen=false;showIntro=false;render();window.scrollTo(0,0)},
   'about-back':()=>{aboutOpen=false;render();window.scrollTo(0,0)},
   'share-pick':v=>{const d=flow.data;let a=arr(d.share).slice();if(v==='here')a=a.includes('here')?[]:['here'];else{a=a.filter(x=>x!=='here');const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}d.share=a;render()},
   'share-incl':()=>{flow.data.incl=flow.data.incl===false;render()},
@@ -3606,7 +3618,7 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest(TAPSEL);if
 function audUnlock(){cueInit();try{if(actx&&!audUnlock.done){const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);audUnlock.done=1}}catch(x){}}
 document.addEventListener('touchend',audUnlock,{passive:true});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=ACTS[el.dataset.act];if(!f)return;audUnlock();if(spkOn&&el.dataset.act!=='speak'&&el.dataset.act!=='cues')spkStop();if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!el.matches('input,textarea,select,label,.spk,#sk-btn,#sk-next,[data-act="cues"],[data-act="move-ok"],[data-act="panic-next"],[data-act="lb-start"]')){if(el.dataset.busy)return;el.dataset.busy=1;setTimeout(()=>{delete el.dataset.busy;f(el.dataset.v,el.dataset.k,el)},el.matches(HOMEFX)?260:170)}else f(el.dataset.v,el.dataset.k,el)});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pname){S.pname=t.value.slice(0,40);persist();return}
+document.addEventListener('input',e=>{const t=e.target;if(t.id&&t.id.startsWith('fb-')){fbD[t.id.slice(3)]=t.value;return}if(t.dataset&&t.dataset.pname){S.pname=t.value.slice(0,40);persist();return}
   if(t.id==='vent'){const m=RISK.test(t.value);if(m!==ventRisk){ventRisk=m;$('#vent-safe').innerHTML=m?safetyHTML('If you are thinking about hurting yourself or someone else, get help now'):''}return}
   if(!flow)return;
   if(t.dataset&&t.dataset.own){flow.data[t.dataset.own+'Own']=t.value;syncNext()}
