@@ -856,6 +856,8 @@ html[data-pal="aurora"] .idmini input::placeholder{color:rgba(255,255,255,.75)}
 .grid4 .t4 .t4a{width:50px!important;height:50px!important;margin-bottom:8px!important}
 .grid4 .t4 b{font-size:19px!important;margin-top:0}
 .grid4 .t4 .t4d{font-size:14px!important;line-height:1.3!important}
+
+#pfab{display:none!important}
 </style>
 
 <div id="splash" role="presentation" aria-hidden="true"><div class="scn" aria-hidden="true"><div class="sky"></div><div class="sun"></div><div class="rays"></div>
@@ -3318,7 +3320,7 @@ function render(){
   if(PUB())h=pubFix(h);
   micStop();$('#view').innerHTML=h;micDecorate();
   syncIntro();syncCoach();pnSync();spkSync();document.body.classList.toggle('pnmode',view==='calm'&&calmMode==='panic');document.body.classList.toggle('inflow',!!flow);
-  {const f=$('#pfab'),on=!!(introAck&&S.age&&!KID6()&&!showIntro&&!aboutOpen&&!evOpen&&!lsnOpen&&view!=='calm'&&!relHub&&!actOpen&&!(view==='check-in'&&!flow&&!relHub&&!growthOpen&&S.age!=='13-17'));if(f)f.hidden=!on;document.body.classList.toggle('hasfab',on)}
+  {const f=$('#pfab'),on=!!(introAck&&S.age&&!KID6()&&!showIntro&&!aboutOpen&&!evOpen&&!lsnOpen&&view!=='calm'&&!relHub&&!actOpen&&!(view==='check-in'&&!flow&&!relHub&&!growthOpen&&S.age!=='13-17'));if(f)f.hidden=true;document.body.classList.remove('hasfab')}
   const tb=document.querySelector('.tab[data-v="session"]');if(tb){const w='Progress';if(tb.lastChild&&tb.lastChild.nodeType===3)tb.lastChild.nodeValue=w}
 }
 let celD=null;
