@@ -780,7 +780,7 @@ html[data-pal="sage"] #splash{background:linear-gradient(170deg,var(--bg),var(--
 #splash .pk svg{width:100%;height:100%;display:block;overflow:visible}
 #splash .glow{position:absolute;left:60px;top:100px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.95),rgba(255,200,120,.35) 45%,transparent 70%);opacity:0;animation:glow 1s ease-out 4.05s both}
 #splash .shine{animation:shine .9s ease-in-out 4.1s both}
-#splash .sp{position:absolute;left:150px;top:190px;font-size:22px;color:#F2A65A;opacity:0;animation:spark .9s ease-out var(--sd) both}
+#splash .sp{position:absolute;left:150px;top:190px;width:20px;height:20px;line-height:0;background:none;opacity:0;visibility:hidden;animation:spark .9s ease-out var(--sd) both}#splash .sp svg{display:block}
 #splash .ttl{text-align:center;opacity:0;transform:translateY(14px) scale(.96);animation:ttl .7s cubic-bezier(.2,.9,.3,1.2) 4.55s both;margin-top:6px}
 #splash .ttl b{display:block;font:900 44px/1 var(--font-display);letter-spacing:-.045em;color:#4A2A4C}
 #splash .ttl small{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;font:700 15px/1 Georgia,'Times New Roman',serif;letter-spacing:.06em;text-transform:uppercase;color:#4A2A4C}
@@ -797,7 +797,7 @@ html[data-pal="aurora"] #splash .skip{color:#fff}
 100%{opacity:1;transform:translate(0,40px) scale(.32) rotate(270deg);clip-path:inset(0 0 100% 0)}}
 @keyframes glow{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
 @keyframes shine{0%,100%{filter:brightness(1)}45%{filter:brightness(1.55) saturate(1.1)}}
-@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.2)}30%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(90deg)}}
+@keyframes spark{0%{opacity:0;visibility:visible;transform:translate(0,0) scale(.2)}30%{opacity:1}99%{visibility:visible}100%{opacity:0;visibility:hidden;transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(90deg)}}
 @keyframes ttl{to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#splash .ico,#splash .sp,#splash .glow{display:none}#splash .pk{animation:none}#splash .ttl{animation:ttl .4s ease .1s both}}
 
@@ -842,6 +842,20 @@ html[data-pal="sage"] #splash .l1 path{fill:#C3D6BA}html[data-pal="sage"] #splas
 html[data-pal="aurora"] .pm-big b{color:#B8F0C8}
 
 .wm small{white-space:nowrap!important;flex-wrap:nowrap!important;font-size:clamp(9.5px,3vw,12px)!important;letter-spacing:.03em!important}.wstar{width:20px!important;height:20px!important;margin:-6px 0 0 1px!important}
+
+.idmini{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 10px}.idmini label{font-weight:600}
+.idmini input{width:58px;height:30px;padding:0 8px;border:1.5px solid var(--line);border-radius:9px;font:600 14px var(--font-body);background:var(--surface);color:var(--ink);text-transform:uppercase}
+.idmini button{height:30px;padding:0 12px;border-radius:9px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:700 13px var(--font-body)}
+.idmini b{color:var(--ink)}.idmini #cid-msg{font-size:12px}
+.topnote{margin:12px 0 14px;font-size:11.5px;line-height:1.35;color:var(--muted);text-align:center}
+html[data-pal="aurora"] .idmini input{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}html[data-pal="aurora"] .idmini button{color:#fff;border-color:#fff}
+
+html[data-pal="aurora"] .idmini input::placeholder{color:rgba(255,255,255,.75)}
+
+.grid4 .t4{min-height:0!important;padding:14px 14px 16px!important;justify-content:flex-start;gap:3px}
+.grid4 .t4 .t4a{width:50px!important;height:50px!important;margin-bottom:8px!important}
+.grid4 .t4 b{font-size:19px!important;margin-top:0}
+.grid4 .t4 .t4d{font-size:14px!important;line-height:1.3!important}
 </style>
 
 <div id="splash" role="presentation" aria-hidden="true"><div class="scn" aria-hidden="true"><div class="sky"></div><div class="sun"></div><div class="rays"></div>
@@ -885,7 +899,7 @@ var FR='<path d="M28 44h94a6 6 0 0 1 6 6v36c0 28-24 46-53 46s-53-18-53-46V50a6 6
 var pbk='<div class="glow"></div><div class="pk"><svg viewBox="0 0 150 140" class="shine">'+BK+'</svg></div>';
 var pocket='<div class="pk"><svg viewBox="0 0 150 140" class="shine">'+FR+'</svg></div>';
 var sps='',D=[[-70,-70],[72,-66],[-86,10],[88,14],[0,-96],[-40,60],[44,56]];
-D.forEach(function(d,i){sps+='<span class="sp" style="--dx:'+d[0]+'px;--dy:'+d[1]+'px;--sd:'+(4.1+i*.05)+'s">✦</span>'});
+D.forEach(function(d,i){sps+='<span class="sp" style="--dx:'+d[0]+'px;--dy:'+d[1]+'px;--sd:'+(4.1+i*.05)+'s"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 0c1 5.5 3.5 8.5 10 10-6.5 1.5-9 4.5-10 10-1-5.5-3.5-8.5-10-10 6.5-1.5 9-4.5 10-10z" fill="#F2A65A"/></svg></span>'});
 stg.innerHTML=pbk+pocket+h+sps;
 setTimeout(done,6400);sp.addEventListener('click',done);sp.addEventListener('touchend',done)
 })();
@@ -902,7 +916,7 @@ setTimeout(done,6400);sp.addEventListener('click',done);sp.addEventListener('tou
   <button class="tab" data-act="tab" data-v="check-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button>
   <button class="tab" data-act="tab" data-v="calm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 15h15a3 3 0 1 1-3 3"/></svg>Calm</button>
   <button class="tab" data-act="tab" data-v="diary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Diary</button>
-  <button class="tab" data-act="tab" data-v="session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M12 20V5M19 20v-6"/></svg>Session</button>
+  <button class="tab" data-act="tab" data-v="session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-9M12 20V5M19 20v-6"/></svg>Progress</button>
 </div></nav>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
@@ -1905,8 +1919,8 @@ function homeHTML(){
   const open=!(rp&&dayKey(rp.t)===dayKey(new Date()));
   const pend=re.filter(e=>e.door==='rel'&&e.talk==='ready'&&!e.outcome).slice(-1)[0];
   const follow='';
-  const idRow=PUB()?'':S.id?`<p class="idrow set">Initials: <b>${esc(S.id)}</b> <button class="back" data-act="change-id" style="min-height:32px">Change</button></p>`
-   :`<div class="idbox"><div class="idrow"><label for="cid"><b>Your initials</b></label><input id="cid" class="ta" type="text" maxlength="4" placeholder="JD" autocomplete="off" autocapitalize="characters"><button class="btn ghost sm" data-act="save-id">Save</button></div><p id="cid-msg" class="muted" style="margin:6px 0 0;font-size:13px" role="status">So your therapist knows who this is.</p></div>`;
+  const idRow=PUB()?'':S.id?`<div class="idmini set">Initials <b>${esc(S.id)}</b> <button data-act="change-id">Change</button></div>`
+   :`<div class="idmini"><label for="cid">Initials</label><input id="cid" type="text" maxlength="4" placeholder="JD" autocomplete="off" autocapitalize="characters"><button data-act="save-id">Save</button><span id="cid-msg" role="status"></span></div>`;
   const ar='<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const pline=open?`<button class="pline" data-act="start-pulse"><span><b>Mood check is open</b> · 30 seconds</span><em>Start</em></button>`:`<p class="muted" style="margin:0;font-size:14px">Mood check done ${rel(rp.t)}.</p>`;
   const t4=(act,v,art,t,d,cls)=>`<button class="t4 ${cls||''}" data-act="${act}"${v?` data-v="${v}"`:''}><span class="t4a">${art}</span><b>${t}</b><span class="t4d">${d}</span></button>`;
@@ -1916,11 +1930,11 @@ function homeHTML(){
   return `<section>
   ${idRow}
   ${expCard()}
-  <div class="grid4">${t4('start-checkin','',ART.person,'Personal','Something is happening or happened, and I need to work through it.','dr')}${t4('rel-open','',ART.couple,'Relationship','Work through something with my partner, or nurture our connection.','dr')}${t4('start-daily','',ART.diary,'Mood + Diary',open?'How I have been feeling, plus sleep, food and mood. About 2 minutes.':'Mood check done. Log my sleep, food and mood.','dia')}${t4('panic-open','',ART.wave,'Calm my panic','Feeling a panic attack or a wave of anxiety? Get guided help now.','pnt')}</div>
+  <div class="grid4">${t4('start-checkin','',ART.person,'Personal','Work through something that happened.','dr')}${t4('rel-open','',ART.couple,'Relationship','Work through it together or grow closer.','dr')}${t4('start-daily','',ART.diary,'Mood + Diary',open?'Mood, sleep and food. About 2 minutes.':'Mood check done. Log sleep and food.','dia')}${t4('panic-open','',ART.wave,'Calm my panic','Guided help for panic or anxiety.','pnt')}</div>
   ${evdHome()}
   ${PUB()?'':'<button class="actbtn sm txbtn" data-act="start-tx"><span class="actic"><svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="5" width="18" height="23" rx="3"/><path d="M12 5V3.5h8V5"/><path d="M11.5 15.5l3 3 6-6" stroke-linecap="round"/></svg></span><span class="acttx"><b>How Is Therapy Going?</b><span>Your feedback matters</span></span>'+CHEV+'</button>'}
   <div class="stack" style="margin-top:12px">
-  ${follow}<div class="card">${weekCard()}</div>${txCard()}${setCard()}<p class="muted" style="margin:4px 0 0;font-size:13px;text-align:center">For adults 18 and older. Wellness and education, not therapy. In crisis, call or text 988. In danger, call 911.</p></div></section>`;
+  ${follow}<div class="card">${weekCard()}</div>${txCard()}${setCard()}</div></section>`;
 }
 const pendTalk=()=>real(S.entries).filter(e=>e.door==='rel'&&e.talk==='ready'&&!e.outcome).slice(-1)[0];
 function fbCard(){
@@ -2482,7 +2496,7 @@ function sessionHTML(){
   const diary=Array.from({length:Math.ceil(days/7)},(_,i)=>diaryGrid(i,true)).join('');
   const entries=n?list.slice().reverse().map(entryHTML).join(''):'<p class="muted">No check-ins in this range yet.</p>';
   const wipe=real(S.entries).length||real(S.pulses).length||S.flagsLog.length?`<button class="btn ghost" data-act="wipe">${confirmWipe?'Tap again to delete everything':'Delete all my entries'}</button>`:'';
-  return `<section><h1>Session Summary</h1><p class="sub" style="margin-bottom:12px">Client initials <b style="color:var(--ink)">${esc(id)}</b>. A therapist-side preview.</p>
+  return `<section><button class="back" data-act="sess-close">&lsaquo; My Progress</button><h1>Session Summary</h1><p class="sub" style="margin-bottom:12px">Client initials <b style="color:var(--ink)">${esc(id)}</b>. A therapist-side preview.</p>
   ${banner}${fbanner}
   ${sample?`<div class="notice">Example data. This is how a week of check-ins would look to you. Real entries replace it.</div>`:''}
   ${seg}
@@ -2751,9 +2765,9 @@ function progressHTML(){
   const why=WY.length?`<div class="card" style="margin-bottom:12px"><h2>What May Have Helped</h2><ul class="insights">${WY.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
   const ZC={g:'#9ED6AE',y:'#F4D98C',r:'#F0B3A8'};
   const act=`<div class="card" style="margin-bottom:12px"><h2>What You Did</h2>${AC.length?'<div class="pact">'+AC.slice(0,25).map(r=>`<div class="pa"><i style="background:${r.z?ZC[r.z]:'var(--accent-soft)'}"></i><div><b>${esc(r.h)}</b><span>${esc(new Date(r.t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))} · ${esc(r.s)}</span></div></div>`).join('')+'</div>':'<p class="muted" style="margin:0">Nothing here yet. Process something, log your diary or do a mood check.</p>'}</div>`;
-  return `<section><h1>See My Progress</h1><p class="sub" style="margin-bottom:10px">From your personal check-ins, diary and mood checks. Stays on this device.</p>${seg}${chart}${meter}${why}${act}
+  return `<section>${PUB()?'':'<div class="row" style="justify-content:flex-end;margin-bottom:-6px"><button class="back" data-act="sess-open">Session view &rsaquo;</button></div>'}<h1>See My Progress</h1><p class="sub" style="margin-bottom:10px">From your personal check-ins, diary and mood checks. Stays on this device.</p>${seg}${chart}${meter}${why}${act}
   <div class="card" style="margin-bottom:12px"><h2>Progress Report</h2><p class="muted" style="font-size:14px;margin:-4px 0 10px">Covers the range picked above, with graphs over time and your patterns.</p><label class="lab" for="pname">Name on the report (optional)</label><input id="pname" class="ta" type="text" maxlength="40" autocomplete="off" data-pname="1" value="${esc(S.pname||'')}" style="margin-bottom:10px"><label class="lab" for="remail">Email my report to (optional)</label><div class="emrow"><input id="remail" class="ta" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="name@example.com" value="${esc(repEmail())}"><button class="btn" data-act="pdfmail">Send</button></div><p class="emnote">Sent from your own email app, only when you tap Send. Email is not always private, so send only to someone you trust.</p><div class="pdfrow"><button class="btn ghost" data-act="pdf">Download PDF</button><button class="btn ghost" data-act="pdfshare">Print or share</button></div><p id="pdfmsg" class="muted" style="font-size:14px;margin:8px 0 0" role="status"></p></div>
-  <div class="card" style="margin-bottom:12px"><h2>Share With My Therapist</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Saves one file with your check-ins, mood checks and diary so your therapist can see your progress. You choose who gets it. Nothing is sent on its own.</p><button class="btn ghost" data-act="pdata">Save A Data File For My Therapist</button><p id="pdmsg" class="muted" style="font-size:14px;margin:8px 0 0" role="status"></p></div>
+  <div class="card" style="margin-bottom:12px"><h2>Share With My Therapist</h2><p class="muted" style="font-size:14px;margin:0 0 10px">Saves one file with your check-ins, mood checks and diary so your therapist can see your progress. You choose who gets it. Nothing is sent on its own.</p><button class="btn ghost" data-act="pdata">Save a Data File</button><p id="pdmsg" class="muted" style="font-size:14px;margin:8px 0 0" role="status"></p></div>
   <p class="muted" style="font-size:14px;margin:0 0 10px">${LEGAL_SHORT} <button class="back" style="min-height:0;padding:0;font-size:inherit" data-act="open-about">Read the full terms</button></p></section>`;
 }
 function pdfHead(P,title,sub){
@@ -3197,7 +3211,7 @@ const pubFix=h=>h
  .replace('Your therapist will see this. It helps shape how therapy fits you.','Thank you.');
 
 
-let aboutOpen=false,introAck=true;
+let aboutOpen=false,introAck=true,sessOpen=false,evdOpen=false;
 /* ---------- helper coach window before exercises ---------- */
 const COACH={
  breath:['Breathing out slowly can lower your heart rate and help your body shift out of alarm mode.','Studies of slow breathing show small to moderate drops in anxiety and stress.'],
@@ -3296,7 +3310,8 @@ function render(){
   if(view==='check-in')h=actOpen&&!flow?actHTML():flow&&flow.kind!=='pulse'?flowHTML():relHub?relHubHTML():growthOpen?growthHTML():homeHTML();
   else if(view==='calm')h=calmMode==='vent'?(ventChoice?ventChoiceHTML():ventHTML()):calmMode==='panic'?panicHTML():calmHTML();
   else if(view==='diary')h=diaryHTML();
-  else h=PUB()?progressHTML():sessionHTML();
+  else h=(!PUB()&&sessOpen)?sessionHTML():progressHTML();
+  if(evdOpen&&view==='check-in'&&!flow)h='<section><button class="back" data-act="evd-close">&lsaquo; Home</button>'+evdCard()+'</section>';
   if(aboutOpen)h=aboutHTML();
   if(evOpen)h=evHTML();
   if(lsnOpen)h=lsnHTML();
@@ -3304,7 +3319,7 @@ function render(){
   micStop();$('#view').innerHTML=h;micDecorate();
   syncIntro();syncCoach();pnSync();spkSync();document.body.classList.toggle('pnmode',view==='calm'&&calmMode==='panic');document.body.classList.toggle('inflow',!!flow);
   {const f=$('#pfab'),on=!!(introAck&&S.age&&!KID6()&&!showIntro&&!aboutOpen&&!evOpen&&!lsnOpen&&view!=='calm'&&!relHub&&!actOpen&&!(view==='check-in'&&!flow&&!relHub&&!growthOpen&&S.age!=='13-17'));if(f)f.hidden=!on;document.body.classList.toggle('hasfab',on)}
-  const tb=document.querySelector('.tab[data-v="session"]');if(tb){const w=PUB()?'Progress':'Session';if(tb.lastChild&&tb.lastChild.nodeType===3)tb.lastChild.nodeValue=w}
+  const tb=document.querySelector('.tab[data-v="session"]');if(tb){const w='Progress';if(tb.lastChild&&tb.lastChild.nodeType===3)tb.lastChild.nodeValue=w}
 }
 let celD=null;
 function go(v){celD=null;actOpen=false;aboutOpen=false;relHub=false;growthOpen=false;sooReady=moveOk=false;view=v;flow=null;calmMode=null;showIntro=false;confirmWipe=false;try{if(location.hash!=='#'+v)location.hash=v}catch(e){}render();window.scrollTo(0,0)}
@@ -3344,7 +3359,7 @@ function finalize(){
 }
 function syncNext(){const b=$('#nx');if(!b||!flow)return;b.disabled=!stepValid(flow.steps[flow.i],flow.data)}
 const ACTS={
-  tab:v=>go(v),
+  tab:v=>{sessOpen=false;evdOpen=false;go(v)},
   'start-checkin':()=>{if(needId())return;flow={kind:'checkin',steps:checkinSteps({}),i:0,data:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
   'start-tx':()=>{if(needId())return;flow={kind:'tx',steps:txSteps(),i:0,data:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
   'rel-open':()=>{if(needId())return;relHub=true;render();window.scrollTo(0,0)},
@@ -3450,6 +3465,8 @@ const ACTS={
   'change-id':()=>{S.id='';persist();render()},
   range:v=>{S.range=+v;render()},
   prange:v=>{S.prange=v;persist();render()},
+  'sess-open':()=>{sessOpen=true;render();window.scrollTo(0,0)},
+  'sess-close':()=>{sessOpen=false;render();window.scrollTo(0,0)},
   pdf:()=>{savePDF()},
   pdfshare:()=>{sharePDF()},
   pdfmail:()=>{mailPDF()},
@@ -3459,7 +3476,8 @@ const ACTS={
   pal:v=>{try{localStorage.setItem('ptph-pal',v)}catch(e){}document.documentElement.dataset.pal=v;document.documentElement.dataset.theme='light';const y=window.scrollY;render();window.scrollTo(0,y);toast((PALS.find(x=>x[0]===v)||PALS[0])[1])},
   'nv-roll':()=>{let i;do{i=Math.floor(Math.random()*NOVEL.length)}while(NOVEL.length>1&&i===av.nv);av.nv=i;try{flipSnd()}catch(e){}const y=window.scrollY;render();window.scrollTo(0,y)},
   'evd-t':(v,k,el)=>{let a=evdGet();const on=!a.includes(v);a=on?a.concat(v):a.filter(x=>x!==v);evdSet(a);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);document.querySelectorAll('.evdn').forEach(x=>x.textContent=evdCount());if(on){try{areSnd(a.length===EVD.length)}catch(e){}if(a.length===EVD.length)toast('All seven today. Well done.')}},
-  'evd-open':()=>{go('calm');setTimeout(()=>{const e=$('#evd');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},60)},
+  'evd-open':()=>{evdOpen=true;go('check-in');window.scrollTo(0,0)},
+  'evd-close':()=>{evdOpen=false;render();window.scrollTo(0,0)},
   pdata:()=>{saveData()},
   'act-from-flow':()=>{flow=null;relHub=false;ACTS['act-open']()},
   'act-open':()=>{actOpen=true;av={tm:null,cat:null,k:null,done:null,info:false,q:0,bon:[],plan:false,pd:'',pt:'19:00'};render();window.scrollTo(0,0)},
