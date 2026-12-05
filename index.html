@@ -2102,7 +2102,7 @@ function calmHTML(){
   const st='<div class="chips">'+(KID6()?KST:STATES).map(x=>`<button class="chip" data-act="calm-state" data-v="${x[1]}" aria-pressed="${calmState===x[1]}">${esc(x[0])}</button>`).join('')+'</div>';
   const sk='<div class="chips">'+list.map(k=>`<button class="chip" data-act="calm-skill" data-v="${esc(k)}" aria-pressed="${calmSkill===k}">${esc(SK[k].t)}</button>`).join('')+'</div>';
   return `<section><button class="back" data-act="tab" data-v="check-in" aria-label="Back to the home page">&lsaquo; Home</button><h1>${KID6()?'Calming games':'Calm now'}</h1>${KID6()?'':'<button class="pnrow" data-act="panic-open"><b>Feeling anxious or panicky right now?</b><span>Open the guided walk-through</span></button>'}<p class="sub" style="margin-bottom:10px">${KID6()?'How does your body feel right now?':'What is it like right now?'}</p>${st}<p class="eyebrow" style="margin-bottom:8px">Try one</p>${sk}${runHTML(calmSkill,true,false)}
-  ${KID6()?'':evdCard()}<div class="card" style="margin-top:20px"><h2>${WR().h}</h2><p class="muted" style="margin:0 0 12px">${WR().c}</p><button class="btn ghost" data-act="vent">${WR().b}</button></div></section>`;
+  <div class="card" style="margin-top:20px"><h2>${WR().h}</h2><p class="muted" style="margin:0 0 12px">${WR().c}</p><button class="btn ghost" data-act="vent">${WR().b}</button></div></section>`;
 }
 
 /* ---------- panic wave guide (adults and teens) ---------- */
