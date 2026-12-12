@@ -1654,7 +1654,7 @@ const SA=()=>callBtn('SAMHSA National Helpline, free and open 24/7','1-800-662-4
 function safetyButtons(){return `<div class="sg"><a class="sbtn" href="tel:988" target="_blank" rel="noopener"><b>988</b><span>Call or text · Crisis Lifeline</span></a><a class="sbtn" href="tel:911" target="_blank" rel="noopener"><b>911</b><span>Emergency</span></a></div><a class="sbtn er" href="https://www.google.com/maps/search/emergency+room+near+me" target="_blank" rel="noopener"><b>Nearest emergency room</b><span>Opens a map</span></a><p class="muted" style="margin:0;font-size:13px">If a button does nothing, dial the number on your phone. Outside the US, call your local emergency number.</p>`}
 function moreHelp(){return `<div class="hl"><b>Other help</b><p>Domestic violence: <a target="_blank" rel="noopener" href="tel:+18007997233">1-800-799-7233</a><br><a target="_blank" rel="noopener" href="sms:88788?&body=START">Text START to 88788</a></p><p>Child abuse: <a target="_blank" rel="noopener" href="tel:+18004224453">1-800-422-4453</a></p><p>Drug or alcohol help: <a target="_blank" rel="noopener" href="tel:+18006624357">1-800-662-4357</a></p></div>`}
 function csafe(){return '<div class="csafe" role="region" aria-label="Get help now"><a href="tel:988" target="_blank" rel="noopener"><b>988</b><span>Call or text</span></a><a href="sms:988" target="_blank" rel="noopener"><b>Text</b><span>988</span></a><a href="tel:911" target="_blank" rel="noopener"><b>911</b><span>Danger</span></a></div>'}
-function h988s(){return '<div class="h988s"><p><b>988 is the Suicide and Crisis Lifeline, not 911.</b> A trained counselor listens. Free, confidential, 24/7. Text works too. Veterans press 1, Español press 2.</p>'+csafe()+'</div>'}
+function h988s(q){return '<div class="h988s"><p><b>988 is the Suicide and Crisis Lifeline, not 911.</b> A trained counselor listens. Free, confidential, 24/7. Text works too. Veterans press 1, Español press 2.'+(q?' Tap <b>Get Help</b> at the top any time.':'')+'</p>'+(q?'':csafe())+'</div>'}
 function h988(){return `<div class="safety" role="region" aria-label="Help with the urge to hurt yourself" id="h988"><h2>Reach 988 Right Now</h2><p style="margin:0 0 8px"><b>988 is the Suicide and Crisis Lifeline. It is not 911.</b></p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.45"><li>A trained crisis counselor listens. Free, confidential, 24/7.</li><li>You do not have to be suicidal. An urge to hurt yourself is reason enough.</li><li>Too hard to talk? Text works too.</li><li>Veterans press 1. Español, press 2.</li></ul><div class="sg"><a class="sbtn" href="tel:988" target="_blank" rel="noopener"><b>Call 988</b><span>Talk now</span></a><a class="sbtn" href="sms:988" target="_blank" rel="noopener"><b>Text 988</b><span>Opens your messages</span></a></div><a class="sbtn" href="https://988lifeline.org/chat/" target="_blank" rel="noopener"><b>Chat online</b><span>988lifeline.org</span></a><p style="margin:10px 0 0"><b>In danger right now, or already hurt? Call 911.</b></p></div>`}
 
 /* ---------- Safety Check: relationship and home safety (app's own wording, not a standardized instrument) ---------- */
@@ -1883,7 +1883,7 @@ function asmCard(d){
 function introHTML(){
   if(PUB())return introPub();
   return `<section><h1>Your Pocket Helper</h1><p class="sub">A tool for between sessions. Here is how it works.</p>
-  <div class="card" style="margin-bottom:16px"><ul class="insights"><li>It supports your therapy. It does not replace it, and it is not an emergency service.</li><li>Nobody is watching live. Your check-ins are for your sessions, and your therapist goes over them with you.</li><li>To schedule or cancel, text your therapist at ${TX.show}. That number is not for emergencies.</li><li><b>Personal</b> is for your own feelings. <b>Relationship</b> is for something with your partner.</li><li>If you are in danger or might hurt yourself or someone else, tap <b>Help now</b> at the top, call 988, or call 911.</li></ul></div>
+  <div class="card" style="margin-bottom:16px"><ul class="insights"><li>It supports your therapy. It does not replace it, and it is not an emergency service.</li><li>Nobody is watching live. Your check-ins are for your sessions, and your therapist goes over them with you.</li><li>To schedule or cancel, text your therapist at ${TX.show}. That number is not for emergencies.</li><li><b>Personal</b> is for your own feelings. <b>Relationship</b> is for something with your partner.</li><li>If you are in danger or might hurt yourself or someone else, tap <b>Get Help</b> at the top, call 988, or call 911.</li></ul></div>
   <button class="btn big" data-act="got-it">Got it</button></section>`;
 }
 function weekCard(){
@@ -2043,7 +2043,7 @@ function kidHome(){
   const hi=young?['Hi friend! 👋','Tell me about your feelings. Every time you do, you earn points and badges.']:teen?['Hey','Check in with yourself. It takes a minute, and you earn points for it.']:['Hey there! 👋','Tell about your feelings and your day. You earn points and badges every time.'];
   return `<section>${agePill()}<h1 style="margin-top:4px">${hi[0]}</h1><p class="sub" style="margin-bottom:14px">${hi[1]}</p>${idRow}
   <div class="grid4" style="grid-template-columns:1fr 1fr">${t4('start-checkin','',ART.person,teen?'Check in':'How do I feel?',teen?'Something is happening or happened, and I want to work through it.':young?'Something happened and I want to tell about it.':'Something happened or is happening, and I want to talk about it.')}${t4('tab','calm',ART.pulse,'Calm down',teen?'I feel worked up and want to settle.':young?'My body feels jumpy or upset and I want to feel calm.':'Something feels big and I want to settle down.')}${teen?'':t4('tab','diary',ART.diary,'My day',young?'Tell how I slept and ate.':'Log how I slept and ate.',1)}</div>
-  <div class="stack" style="margin-top:12px">${teen?evdHome():''}${expCard()}${teen?'':badgeRow()}<div class="card">${weekCard()}</div><p class="muted" style="margin:0;font-size:15px">If you feel unsafe or something is really wrong, ${teen?'tap Help now or tell an adult you trust.':'tell a grown-up right away.'}</p><button class="back" data-act="change-age" style="align-self:flex-start;font-size:15px;color:var(--muted)">Change age group</button></div></section>`;
+  <div class="stack" style="margin-top:12px">${teen?evdHome():''}${expCard()}${teen?'':badgeRow()}<div class="card">${weekCard()}</div><p class="muted" style="margin:0;font-size:15px">If you feel unsafe or something is really wrong, ${teen?'tap Get Help or tell an adult you trust.':'tell a grown-up right away.'}</p><button class="back" data-act="change-age" style="align-self:flex-start;font-size:15px;color:var(--muted)">Change age group</button></div></section>`;
 }
 function homeHTML(){
   const re=real(S.entries),rp=real(S.pulses).sort((a,b)=>new Date(b.t)-new Date(a.t))[0];
@@ -2158,14 +2158,13 @@ function flowHTML(){
     body=`<p class="sub" style="margin-bottom:12px">Show or read this to your partner before you start.</p><div class="pcard"><p>Your job right now is to listen, not to fix. Validation is the name of the game.</p><p>1. Reflect: "What I'm hearing is..." Then ask, "Did I get that right?"</p><p>2. Validate: "That makes sense because..." You do not have to agree to say this.</p><p>3. Empathize: "I can imagine how hard that was."</p><p>4. Ask: "Is there more?" Then, "What do you need from me?"</p><p>If it gets heated, pause: "I want to get this right. Can we take a break and come back?"</p></div><div style="height:16px"></div>`;foot='<button class="btn" data-act="next">I am ready to talk</button>'}
   const skip=s.skip?`<button class="btn ghost" data-act="skip">Skip</button>`:'';
   let pre='';
-  if(flow.kind==='pulse'&&flagged(d))pre=s.type==='recap'?safetyHTML('If you are thinking about suicide, get help now'):csafe();
   if(flow.kind==='rel'&&flow.i===1)pre=softBanner(d);
-  if(flow.kind==='safe')pre=d.svd==='self'&&/^asq/.test(s.k)?(s.k==='asq1'?h988s():csafe()):dvStrip();
-  if(flow.kind==='checkin'){const T=d.level==null?2:tierOf(d.level);if(d.sh==='yes'||d.asq5==='yes')pre=csafe();else if(['asq1','asq2','asq3','asq4'].some(k=>d[k]==='yes')&&!/^asq/.test(s.k))pre=csafe();else if(T===4&&flow.i===1)pre=csafe();if(/^asq/.test(s.k))pre=(s.k==='asq1'&&flow.kind==='checkin')?h988s():csafe()}
+  if(flow.kind==='safe'&&d.svd==='self'&&s.k==='asq1')pre=h988s(true);
+  if(flow.kind==='checkin'&&s.k==='asq1')pre=h988s(true);
   if(asking){body=`<p style="margin:0 0 8px">Slow breathing and checking in with your body calm your nervous system. Even one minute helps, and you can do it quietly, even at work.</p><p class="muted" style="margin:0 0 16px">It is your choice. Your check-in is saved either way${PUB()?'':', and your therapist will see it'}.</p>`;foot=`<button class="btn big" data-act="opt-no">Okay, I will try it</button><button class="btn ghost" data-act="opt-yes">Not right now</button>`}
   else if(['skill','oa','cons'].includes(s.type)&&!s.skip)foot+=`<button class="back optout" data-act="opt-ask" data-v="${s.k}">I don't have time right now</button>`;
   const cmpv=s.type==='skill'&&!asking;
-  const subH=(s.k==='urge'&&arr(d.urge).includes('Hurt myself'))?'<p class="sub"><a class="sub988" href="tel:988">Call or text 988 now. In danger, call 911.</a></p>':'';
+  const subH='';
   const rfl=['val','brain','share'].includes(s.type),meas=/^(fp\d|fg\d|asq\d|p\d|g\d)$/.test(s.k);
   return `<section class="${cmpv?'cmp':''}${rfl?' refl':''}${meas?' meas':''}"><div class="flow-top"><button class="back" data-act="back">${flow.i?'Back':'Cancel'}</button><div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${flow.i+1}"><i style="width:${(flow.i+1)/n*100}%"></i></div>${flow.kind==='safe'?'<button class="qexit" data-act="qexit">Quick Exit</button>':`<span class="fart">${flowArt()}</span>`}</div>
   ${pre}${cmpv?'':`<p class="eyebrow stepn">${flow.i+1} of ${n}</p>${s.lbl&&!asking?`<p class="eyebrow" style="margin:0 0 2px;color:var(--accent)">${esc(s.lbl)}</p>`:''}<h1${s.t.length>60?' class="long"':''}>${esc(asking?'Skip this one?':s.t)}</h1>${asking?'':subH?subH:sub?`<p class="sub">${esc(sub)}</p>`:'<div style="height:14px"></div>'}${(flow.kind==='rel'||flow.kind==='follow')&&['are','lcard','listen','script','pcard','tell'].includes(s.k)?lsnChip():''}`}${body}<div class="stack foot">${foot}${skip}</div></section>`;
@@ -2285,7 +2284,7 @@ const pnPrev={sx:'safety',zone:'sx',cold:'zone',coldgo:'cold',ride:'zone',check:
 function panicHTML(){
   if(!pn)pn={s:'safety',sf:[],sx:[],hist:[]};
   const teen=S.age==='13-17',st=pn.s,emerg=pn.sf.some(x=>x>=0);
-  const back=`<div class="pntop"><button class="back" data-act="panic-back">Previous</button><span class="pnem"><a href="tel:911">911</a> · <a href="tel:988">988</a></span></div>`;
+  const back=`<div class="pntop"><button class="back" data-act="panic-back">Previous</button></div>`;
   const zn=v=>v?PN_Z[v][0]:'';
   let b='';
   if(st==='safety'){
@@ -2478,7 +2477,7 @@ function diaryHTML(){
   const done=rp.length&&dayKey(rp[0].t)===dayKey(new Date());
   const arw='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   const pulse=done?`<div class="card"><div class="row"><div><h2 style="margin:0">Mood Check</h2><p class="muted" style="margin:2px 0 0;font-size:14px">Done ${rel(rp[0].t)}</p></div><button class="back" data-act="start-pulse">Redo</button></div></div>`:`<button class="door" data-act="start-pulse"><div><b>Mood check is open</b><span>${schedFull()?'Every 2 weeks: 16 quick taps.':'30 seconds. Interest, mood and worry today.'}</span></div>${arw}</button>`;
-  return `<section><button class="back" data-act="tab" data-v="check-in" aria-label="Back to the home page">&lsaquo; Home</button><div class="row" style="align-items:center;gap:10px"><div><h1 style="margin-top:0">Diary Card</h1><p class="sub" style="margin:0 0 14px">Your week at a glance. Your therapist goes over it with you.</p></div><div class="hart">${ART.diary}</div></div><div class="stack">${pulse}${today}<button style="margin-bottom:4px" class="btn big" data-act="diary-done">Save and go to front page</button>${nav}${diaryGrid(dWeek,false)}<div class="card"><h2>Day By Day</h2><p class="muted" style="margin:0;font-size:14px">What you told your therapist, in order.</p>${days}</div>${txCard()}<button class="btn big" data-act="diary-done">Save and go to front page</button></div></section>`;
+  return `<section><button class="back" data-act="tab" data-v="check-in" aria-label="Back to the home page">&lsaquo; Home</button><div class="row" style="align-items:center;gap:10px"><div><h1 style="margin-top:0">Diary Card</h1><p class="sub" style="margin:0 0 14px">Your week at a glance. Your therapist goes over it with you.</p></div><div class="hart">${ART.diary}</div></div><div class="stack">${pulse}${today}<button style="margin-bottom:4px" class="btn big" data-act="diary-done">Save and go to front page</button>${nav}${diaryGrid(dWeek,false)}<div class="card"><h2>Day By Day</h2><p class="muted" style="margin:0;font-size:14px">What you told your therapist, in order.</p>${days}</div>${txCard()}</div></section>`;
 }
 
 /* ---------- session summary (therapist view) ---------- */
@@ -3398,7 +3397,7 @@ function aboutHTML(){
   const cred=esc(TX.disc);
   return `<section><button class="back" data-act="about-back">&lsaquo; Home</button><h1>About, Terms and Privacy</h1>
   <div class="card" style="margin-bottom:12px"><h2>What This Is</h2><p style="margin:0">${S.client?'A tool for reflection between sessions that supports the work you do with your therapist. The app itself is not therapy, counseling, medical advice, diagnosis or treatment, and it is not an emergency service. It does not replace your sessions. Nobody sees what you enter unless you choose to share it.':'A journaling companion for the time between therapy sessions. Use it to notice and write down what comes up during the week, practice calming skills, and bring what matters to your next session. The app itself is not therapy, counseling, medical advice, diagnosis or treatment, and it does not replace your sessions or your therapist. Using it does not make you a client of the app\'s creator. If you are not in therapy, it can still help you reflect, and talking with a qualified professional is a good next step.'}</p></div>
-  <div class="card" style="margin-bottom:12px"><h2>If You Are In Crisis</h2><p style="margin:0">Call or text 988, call 911, or go to the nearest emergency room. This app is not monitored and cannot respond to emergencies. The Get Help Now button is always at the top.</p></div>
+  <div class="card" style="margin-bottom:12px"><h2>If You Are In Crisis</h2><p style="margin:0">Call or text 988, call 911, or go to the nearest emergency room. This app is not monitored and cannot respond to emergencies. The Get Help button is always at the top.</p></div>
   <details class="card legal-d" style="margin-bottom:12px"><summary><h2>Terms Of Use</h2></summary><ul class="insights">
   <li><b>Your choice, your pace.</b> All activities, touch exercises and outings are optional. Stop anything that feels uncomfortable or unsafe. Follow safety and driving laws. Drivers should never use the phone.</li>
   <li><b>No guarantees.</b> The app and its content are provided "as is" without warranties of any kind. To the fullest extent the law allows, the creator is not liable for any loss or harm from using it or relying on it.</li>
@@ -3420,7 +3419,7 @@ function aboutHTML(){
 }
 function introPub(){
   return `<section><h1>Welcome</h1><p class="sub">Here is what to know before you start.</p>
-  <div class="card" style="margin-bottom:12px"><ul class="insights"><li>This is a journaling companion for the time between therapy sessions. Notice what comes up during the week, practice calming skills, and bring it to your next session.</li><li>It is not therapy, medical advice, diagnosis or treatment, and it does not replace your therapist or professional care.</li><li>Nobody is watching. Your entries stay on this device. Nothing is sent anywhere.</li><li>You must be 18 or older.</li><li>If you might hurt yourself or someone else, call or text 988, call 911, or tap Help now.</li></ul></div>
+  <div class="card" style="margin-bottom:12px"><ul class="insights"><li>This is a journaling companion for the time between therapy sessions. Notice what comes up during the week, practice calming skills, and bring it to your next session.</li><li>It is not therapy, medical advice, diagnosis or treatment, and it does not replace your therapist or professional care.</li><li>Nobody is watching. Your entries stay on this device. Nothing is sent anywhere.</li><li>You must be 18 or older.</li><li>If you might hurt yourself or someone else, call or text 988, call 911, or tap Get Help.</li></ul></div>
   <div class="stack"><button class="btn big" data-act="got-it">I understand and agree</button><button class="back" data-act="open-about">Read the full terms</button></div></section>`;
 }
 const pubFix=h=>h
@@ -3616,7 +3615,7 @@ const ACTS={
   'start-pulse':()=>{if(needId())return;if(view!=='diary'){view='diary';try{location.hash='diary'}catch(e){}}flow={kind:'pulse',steps:pulseSteps({}),i:0,data:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
   'try-sk':v=>{if(run)endRun(false);flow.data.trySk=flow.data.trySk===v?null:v;sooReady=moveOk=false;render()},
   'lvl-go':v=>{flow.data.inv1=v;advance()},
-  pick:(v,k)=>{const s=flow.steps[flow.i];
+  pick:(v,k)=>{if(!flow||!flow.steps[flow.i])return;const s=flow.steps[flow.i];
     if(flow.kind==='safe'&&k==='req'){flow.data.req=v;advance();if(alertCtx&&alertCtx.kind==='dv')ACTS['alert-send'](v);return}
     if(k==='relgo'&&v==='rel'){ACTS['start-rel']();return}
     flow.data[k]=s.type==='scale'?+v:(s.type==='opt'&&/^\d+$/.test(v))?+v:v;render();
