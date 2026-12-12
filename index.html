@@ -878,6 +878,10 @@ textarea.ta{field-sizing:content;min-height:4.5em;max-height:60vh}
 .refl .chips{justify-content:center!important}
 .refl .stack{align-items:stretch}
 .refl textarea{text-align:left!important}
+.meas h1{text-transform:none!important;font-size:clamp(22px,6vw,27px)!important;line-height:1.2!important}
+.csafe{display:flex;gap:8px;margin:0 0 12px}.csafe a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;border-radius:14px;background:#A8473A;color:#fff!important;text-decoration:none;line-height:1.1}.csafe a b{font-size:20px}.csafe a span{font-size:12px;opacity:.95}
+.h988s{background:#F5DED9;border:1.5px solid #A8473A;border-radius:16px;padding:10px 10px 0;margin:0 0 12px}.h988s p{margin:0 0 8px;font-size:14px;line-height:1.35;color:#3a1e1a}.h988s .csafe{margin-bottom:10px}
+.sub988{color:#A8473A!important;font-weight:700;text-decoration:underline}
 </style>
 
 <div id="splash" role="presentation" aria-hidden="true"><div class="scn" aria-hidden="true"><div class="sky"></div><div class="sun"></div><div class="rays"></div>
@@ -1097,9 +1101,24 @@ const PH='Over the last 2 weeks, how often have you been bothered by:';
 const PQ=(k,t)=>({k,type:'opt',t,s:PH,o:FREQ});
 const MFREQ=[['Not at all',0],['A little',1],['Quite a bit',2],['Very much',3]];
 const PQD=(k,t)=>({k,type:'opt',t,s:'Today, in the past 24 hours.',o:MFREQ});
-const safetyDue=()=>!real(S.pulses).some(p=>p.p9!=null&&Date.now()-new Date(p.t)<7*DAY);
+const safetyDue=()=>!real(S.pulses).some(p=>(p.p9!=null||p.fp9!=null)&&Date.now()-new Date(p.t)<7*DAY);
 const moodWk=()=>real(S.pulses).filter(p=>p.p1!=null&&p.g1!=null&&Date.now()-new Date(p.t)<7*DAY);
 const CSQ=(k,t,s,o)=>({k,type:'opt',t,s,o:o||YN});
+const PHQ9T=['Little interest or pleasure in doing things','Feeling down, depressed, or hopeless','Trouble falling or staying asleep, or sleeping too much','Feeling tired or having little energy','Poor appetite or overeating','Feeling bad about yourself, or that you are a failure or have let yourself or your family down','Trouble concentrating on things, such as reading the newspaper or watching television','Moving or speaking so slowly that other people could have noticed, or the opposite: being so fidgety or restless that you have been moving around a lot more than usual','Thoughts that you would be better off dead, or of hurting yourself in some way'];
+const GAD7T=['Feeling nervous, anxious, or on edge','Not being able to stop or control worrying','Worrying too much about different things','Trouble relaxing','Being so restless that it is hard to sit still','Becoming easily annoyed or irritable','Feeling afraid, as if something awful might happen'];
+const ASQT=['In the past few weeks, have you wished you were dead?','In the past few weeks, have you felt that you or your family would be better off if you were dead?','In the past week, have you been having thoughts about killing yourself?','Have you ever tried to kill yourself?','Are you having thoughts of killing yourself right now?'];
+const FQ2='Over the last 2 weeks.';
+const fullSteps=()=>PHQ9T.map((t,i)=>({k:'fp'+(i+1),type:'opt',t,s:FQ2,o:FREQ})).concat(GAD7T.map((t,i)=>({k:'fg'+(i+1),type:'opt',t,s:FQ2,o:FREQ})));
+const asqSteps=d=>{const a=[1,2,3,4].map(i=>({k:'asq'+i,type:'opt',t:ASQT[i-1],s:'',o:YN}));if([1,2,3,4].some(i=>d['asq'+i]==='yes'))a.push({k:'asq5',type:'opt',t:ASQT[4],s:'',o:YN});return a};
+const sumK=(p,pre,n)=>{let t=0;for(let i=1;i<=n;i++){const v=p[pre+i];if(v==null)return null;t+=+v}return t};
+const phq9Of=p=>sumK(p,'fp',9),gad7Of=p=>sumK(p,'fg',7);
+const phq9Band=t=>t==null?'':t<=4?'Minimal':t<=9?'Mild':t<=14?'Moderate':t<=19?'Moderately severe':'Severe';
+const gad7Band=t=>t==null?'':t<=4?'Minimal':t<=9?'Mild':t<=14?'Moderate':'Severe';
+const phq4Of=p=>(p.p1==null||p.p2==null||p.g1==null||p.g2==null)?null:p.p1+p.p2+p.g1+p.g2;
+const phq4Band=t=>t==null?'':t<=2?'None':t<=5?'Mild':t<=8?'Moderate':'Severe';
+const asqRes=p=>{if(!p||p.asq1==null)return null;const any=[1,2,3,4].some(i=>p['asq'+i]==='yes');return !any?'neg':p.asq5==='yes'?'acute':'nonacute'};
+const ASQL={neg:'Negative screen',nonacute:'Positive screen, non-acute',acute:'Positive screen, ACUTE (imminent risk)'};
+const fullDue=d=>{const now=Date.now(),P=real(S.pulses).filter(p=>p.fp1!=null).map(p=>now-new Date(p.t));const last=P.length?Math.min(...P):Infinity;if(last>=14*DAY)return true;const hi=((d.p1||0)+(d.p2||0))>=3||((d.g1||0)+(d.g2||0))>=3;return hi&&last>=7*DAY};
 const P_REST=[PQ('p3','Trouble falling or staying asleep, or sleeping too much'),PQ('p4','Feeling tired or having little energy'),PQ('p5','Poor appetite or overeating'),PQ('p6','Feeling bad about yourself, or that you are a failure or have let yourself or your family down'),PQ('p7','Trouble concentrating, like reading or watching TV'),PQ('p8','Moving or speaking so slowly others noticed, or being so restless you moved around a lot more than usual')];
 
 /* ---------- content: between us. Each cue is [label shown, phrase used in the script] ---------- */
@@ -1516,10 +1535,10 @@ function checkinSteps0(d){
     }
     st.push({k:'state',type:'opt',t:'What is it like right now?',s:'Tap the closest one.',o:STATES},BODYQ,SENSQ);
     st.push(PERCQ);
-    st.push(SAYSQ,MEANQ,URGEQ);shQ();
+    st.push(SAYSQ,MEANQ,URGEQ);shQ();if(arr(d.urge).includes('Hurt myself'))st.push(...asqSteps(d));
     valQ();return st;
   }
-  st.push(PERCQ,BODYQ,SENSQ,SAYSQ,MEANQ,URGEQ);shQ();
+  st.push(PERCQ,BODYQ,SENSQ,SAYSQ,MEANQ,URGEQ);shQ();if(arr(d.urge).includes('Hurt myself'))st.push(...asqSteps(d));
   valQ();return st;
 }
 function skillFor(d,round){
@@ -1602,15 +1621,10 @@ function txSteps(){return [
  {k:'say',type:'text',skip:1,t:'Anything you want your therapist to know?',s:'A line is plenty. Questions and ideas are welcome.'}]}
 function pulseSteps(d){
   const st=[PQD('p1','Little interest or pleasure in doing things'),PQD('p2','Feeling down, depressed, or hopeless'),PQD('g1','Feeling nervous, anxious, or on edge'),PQD('g2','Not being able to stop or control worrying')];
-  if(safetyDue()){
-    st.push(PQ('p9','Thoughts that you would be better off dead, or of hurting yourself in some way'));
-    if(d.p9>0){
-      st.push(CSQ('cs1','Have you wished you were dead, or wished you could go to sleep and not wake up?','In the past month.'),CSQ('cs2','Have you had any actual thoughts of killing yourself?','In the past month.'));
-      if(d.cs2==='yes')st.push(CSQ('cs3','Have you been thinking about how you might do this?','In the past month.'),CSQ('cs4','Have you had these thoughts and had some intention of acting on them?','In the past month.'),CSQ('cs5','Have you started to work out the details of how to kill yourself, and do you intend to carry out this plan?','In the past month.'));
-      st.push(CSQ('cs6','Have you ever done anything, started to do anything, or prepared to do anything to end your life?','In your lifetime.'));
-      if(d.cs6==='yes')st.push(CSQ('cs6b','Was this within the past 3 months?','',[['Yes, within the past 3 months','recent'],['No, longer ago','past']]));
-    }
-  }
+  const quickDone=['p1','p2','g1','g2'].every(k=>d[k]!=null);
+  if(quickDone&&(d._full||fullDue(d))){d._full=1;st.push(...fullSteps())}
+  else if(quickDone&&safetyDue())st.push(PQ('p9','Thoughts that you would be better off dead, or of hurting yourself in some way'));
+  if((d.p9>0)||(d.fp9>0))st.push(...asqSteps(d));
   st.push({k:'recap',type:'recap',t:'Your mood check today',s:'Does this look right?'});
   return st;
 }
@@ -1623,6 +1637,8 @@ const CH=()=>callBtn('Childhelp National Child Abuse Hotline','1-800-422-4453','
 const SA=()=>callBtn('SAMHSA National Helpline, free and open 24/7','1-800-662-4357','+18006624357');
 function safetyButtons(){return `<div class="sg"><a class="sbtn" href="tel:988" target="_blank" rel="noopener"><b>988</b><span>Call or text · Crisis Lifeline</span></a><a class="sbtn" href="tel:911" target="_blank" rel="noopener"><b>911</b><span>Emergency</span></a></div><a class="sbtn er" href="https://www.google.com/maps/search/emergency+room+near+me" target="_blank" rel="noopener"><b>Nearest emergency room</b><span>Opens a map</span></a><p class="muted" style="margin:0;font-size:13px">If a button does nothing, dial the number on your phone. Outside the US, call your local emergency number.</p>`}
 function moreHelp(){return `<div class="hl"><b>Other help</b><p>Domestic violence: <a target="_blank" rel="noopener" href="tel:+18007997233">1-800-799-7233</a><br><a target="_blank" rel="noopener" href="sms:88788?&body=START">Text START to 88788</a></p><p>Child abuse: <a target="_blank" rel="noopener" href="tel:+18004224453">1-800-422-4453</a></p><p>Drug or alcohol help: <a target="_blank" rel="noopener" href="tel:+18006624357">1-800-662-4357</a></p></div>`}
+function csafe(){return '<div class="csafe" role="region" aria-label="Get help now"><a href="tel:988" target="_blank" rel="noopener"><b>988</b><span>Call or text</span></a><a href="sms:988" target="_blank" rel="noopener"><b>Text</b><span>988</span></a><a href="tel:911" target="_blank" rel="noopener"><b>911</b><span>Danger</span></a></div>'}
+function h988s(){return '<div class="h988s"><p><b>988 is the Suicide and Crisis Lifeline, not 911.</b> A trained counselor listens. Free, confidential, 24/7. Text works too. Veterans press 1, Español press 2.</p>'+csafe()+'</div>'}
 function h988(){return `<div class="safety" role="region" aria-label="Help with the urge to hurt yourself" id="h988"><h2>Reach 988 Right Now</h2><p style="margin:0 0 8px"><b>988 is the Suicide and Crisis Lifeline. It is not 911.</b></p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.45"><li>A trained crisis counselor listens. Free, confidential, 24/7.</li><li>You do not have to be suicidal. An urge to hurt yourself is reason enough.</li><li>Too hard to talk? Text works too.</li><li>Veterans press 1. Español, press 2.</li></ul><div class="sg"><a class="sbtn" href="tel:988" target="_blank" rel="noopener"><b>Call 988</b><span>Talk now</span></a><a class="sbtn" href="sms:988" target="_blank" rel="noopener"><b>Text 988</b><span>Opens your messages</span></a></div><a class="sbtn" href="https://988lifeline.org/chat/" target="_blank" rel="noopener"><b>Chat online</b><span>988lifeline.org</span></a><p style="margin:10px 0 0"><b>In danger right now, or already hurt? Call 911.</b></p></div>`}
 function safetyHTML(t){return `<div class="safety" role="region" aria-label="Get help now"><h2>${esc(t)}</h2><p>You do not have to wait for your session.</p>${safetyButtons()}</div>`}
 function softBanner(d){
@@ -1679,7 +1695,7 @@ const pscore=p=>({phq:(p.p1||0)+(p.p2||0),phq9:p.p3!=null?[1,2,3,4,5,6,7,8,9].re
 const phqBand=n=>n<=4?'Minimal':n<=9?'Mild':n<=14?'Moderate':n<=19?'Moderately severe':'Severe';
 const riskName=['No flags','Low','Moderate','High'];
 function riskOf(p){let l=0;if(p.cs1==='yes'||p.cs2==='yes')l=1;if(p.cs3==='yes')l=Math.max(l,2);if(p.cs6==='yes')l=Math.max(l,p.cs6b==='recent'?3:2);if(p.cs4==='yes'||p.cs5==='yes')l=3;return l}
-const flagged=d=>d.p9>0||['cs1','cs2','cs3','cs4','cs5','cs6'].some(k=>d[k]==='yes');
+const flagged=d=>d.p9>0||d.fp9>0||['cs1','cs2','cs3','cs4','cs5','cs6','asq1','asq2','asq3','asq4','asq5'].some(k=>d[k]==='yes');
 
 /* ---------- art ---------- */
 const ART={
@@ -1842,7 +1858,7 @@ function expItems(e,seen){
     if(d)add(3,'Was honest about alcohol and drugs','notice',XW.dus);
     if(a&&b&&c&&d)add(6,'Finished the whole diary','under',XW.dall);
     return I}
-  if(e.mc||e.p1!=null){add(2,'Did your mood check','notice',XW.mood);return I}
+  if(e.mc||e.p1!=null){add(2,'Did your mood check','notice',XW.mood);if(e.phq9!=null||e.gad7!=null)add(5,'Answered the full mood questionnaire','notice',XW.mood);return I}
   if(e.door==='rel'){
     add(5,'Checked in','notice',XW.checkin);
     if((e.skills||[]).length)add(6,'Tried a calming skill','stay',XW.skill);
@@ -2053,15 +2069,16 @@ function flowHTML(){
     body=`<p class="sub" style="margin-bottom:12px">Show or read this to your partner before you start.</p><div class="pcard"><p>Your job right now is to listen, not to fix. Validation is the name of the game.</p><p>1. Reflect: "What I'm hearing is..." Then ask, "Did I get that right?"</p><p>2. Validate: "That makes sense because..." You do not have to agree to say this.</p><p>3. Empathize: "I can imagine how hard that was."</p><p>4. Ask: "Is there more?" Then, "What do you need from me?"</p><p>If it gets heated, pause: "I want to get this right. Can we take a break and come back?"</p></div><div style="height:16px"></div>`;foot='<button class="btn" data-act="next">I am ready to talk</button>'}
   const skip=s.skip?`<button class="btn ghost" data-act="skip">Skip</button>`:'';
   let pre='';
-  if(flow.kind==='pulse'&&flagged(d))pre=safetyHTML('If you are thinking about suicide, get help now');
+  if(flow.kind==='pulse'&&flagged(d))pre=s.type==='recap'?safetyHTML('If you are thinking about suicide, get help now'):csafe();
   if(flow.kind==='rel'&&flow.i===1)pre=softBanner(d);
-  if(flow.kind==='checkin'){const T=d.level==null?2:tierOf(d.level);if(d.sh==='yes')pre=safetyHTML('If you might hurt yourself or someone else, get help now');else if(T===4&&flow.i===1)pre=safetyHTML('If you are in danger, use these now');if(s.k==='urge'&&arr(d.urge).includes('Hurt myself'))pre=h988()}
+  if(flow.kind==='checkin'){const T=d.level==null?2:tierOf(d.level);if(d.sh==='yes'||d.asq5==='yes')pre=csafe();else if(['asq1','asq2','asq3','asq4'].some(k=>d[k]==='yes')&&!/^asq/.test(s.k))pre=csafe();else if(T===4&&flow.i===1)pre=csafe();if(/^asq/.test(s.k))pre=(s.k==='asq1'&&flow.kind==='checkin')?h988s():csafe()}
   if(asking){body=`<p style="margin:0 0 8px">Slow breathing and checking in with your body calm your nervous system. Even one minute helps, and you can do it quietly, even at work.</p><p class="muted" style="margin:0 0 16px">It is your choice. Your check-in is saved either way${PUB()?'':', and your therapist will see it'}.</p>`;foot=`<button class="btn big" data-act="opt-no">Okay, I will try it</button><button class="btn ghost" data-act="opt-yes">Not right now</button>`}
   else if(['skill','oa','cons'].includes(s.type)&&!s.skip)foot+=`<button class="back optout" data-act="opt-ask" data-v="${s.k}">I don't have time right now</button>`;
   const cmpv=s.type==='skill'&&!asking;
-  const rfl=['val','brain','share'].includes(s.type);
-  return `<section class="${cmpv?'cmp':''}${rfl?' refl':''}"><div class="flow-top"><button class="back" data-act="back">${flow.i?'Back':'Cancel'}</button><div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${flow.i+1}"><i style="width:${(flow.i+1)/n*100}%"></i></div><span class="fart">${flowArt()}</span></div>
-  ${pre}${cmpv?'':`<p class="eyebrow stepn">${flow.i+1} of ${n}</p>${s.lbl&&!asking?`<p class="eyebrow" style="margin:0 0 2px;color:var(--accent)">${esc(s.lbl)}</p>`:''}<h1${s.t.length>60?' class="long"':''}>${esc(asking?'Skip this one?':s.t)}</h1>${asking?'':sub?`<p class="sub">${esc(sub)}</p>`:'<div style="height:14px"></div>'}${(flow.kind==='rel'||flow.kind==='follow')&&['are','lcard','listen','script','pcard','tell'].includes(s.k)?lsnChip():''}`}${body}<div class="stack foot">${foot}${skip}</div></section>`;
+  const subH=(s.k==='urge'&&arr(d.urge).includes('Hurt myself'))?'<p class="sub"><a class="sub988" href="tel:988">Call or text 988 now. In danger, call 911.</a></p>':'';
+  const rfl=['val','brain','share'].includes(s.type),meas=/^(fp\d|fg\d|asq\d|p\d|g\d)$/.test(s.k);
+  return `<section class="${cmpv?'cmp':''}${rfl?' refl':''}${meas?' meas':''}"><div class="flow-top"><button class="back" data-act="back">${flow.i?'Back':'Cancel'}</button><div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${flow.i+1}"><i style="width:${(flow.i+1)/n*100}%"></i></div><span class="fart">${flowArt()}</span></div>
+  ${pre}${cmpv?'':`<p class="eyebrow stepn">${flow.i+1} of ${n}</p>${s.lbl&&!asking?`<p class="eyebrow" style="margin:0 0 2px;color:var(--accent)">${esc(s.lbl)}</p>`:''}<h1${s.t.length>60?' class="long"':''}>${esc(asking?'Skip this one?':s.t)}</h1>${asking?'':subH?subH:sub?`<p class="sub">${esc(sub)}</p>`:'<div style="height:14px"></div>'}${(flow.kind==='rel'||flow.kind==='follow')&&['are','lcard','listen','script','pcard','tell'].includes(s.k)?lsnChip():''}`}${body}<div class="stack foot">${foot}${skip}</div></section>`;
 }
 function doneTx(){const f=(S.fb||[]).find(x=>x.id===flow.fbId),risk=f&&f.say&&RISK.test(f.say);return `<section><div class="doneart">${ART.check}</div><h1>${f?'Thank you':'No problem'}</h1><p class="sub">${f?'Your therapist will see this. It helps shape how therapy fits you.':'Nothing was saved. You can do this any time.'}</p>${risk?safetyHTML('If you might hurt yourself or someone else, get help now'):''}<button class="btn" data-act="finish">Done</button></section>`}
 function doneHTML(){const k=flow.kind;return k==='tx'?doneTx():k==='checkin'?doneCheckin():k==='pulse'?donePulse():k==='follow'?doneFollow():doneRel()}
@@ -2089,10 +2106,11 @@ function doneCheckin(){
     const bd=!te&&nb.length?nb.map(b=>`<div class="nbadge"><i>${b[1]}</i><div><b>New badge: ${b[2]}</b><span>You earned it!</span></div></div>`).join(''):'';
     return `<section class="cel"><div class="celwrap" aria-hidden="true">${celConf(te?30:56)}<img class="celg" src="${WIMG.guy}" alt=""><span class="celb">${H[0]}</span></div><h1>${H[1]}</h1><p class="sub" style="margin-bottom:8px;color:var(--ink)">${H[2]}</p><p style="margin:0 0 14px;color:var(--ink);font-size:17px;line-height:1.45">${H[3]}${en.after>5?(te?' If it is still strong, reach out to someone you trust.':' Tell a grown-up if it is still big.'):''}</p>${bd}${receiptHTML(en.id)}${sf}${su}<div class="stack">${en.asked?'':bringBtn(en)}<button class="btn" data-act="finish">Done</button></div></section>`;
   }
+  const top=((en.flags||[]).length||en.asqR==='acute')?sf:'';
   if(en.nxt||(en.skills||[]).length){
-    return `<section class="cel"><div class="celwrap" aria-hidden="true">${celConf()}<img class="celg" src="${WIMG.guy}" alt=""><span class="celb">Nice work!</span></div><h1>You Processed That.</h1><p class="sub" style="margin-bottom:8px;color:var(--ink)">You paused, named what you felt, and stayed with it.</p><p style="margin:0 0 14px;color:var(--ink);font-size:16px;line-height:1.45">Research shows that naming a feeling and noticing it in your body can lower its intensity. With practice, it helps you respond to hard moments instead of reacting.${en.after>5?' Be gentle with yourself today.':''}</p>${receiptHTML(en.id)}${sf}${su}<div class="stack">${nudge}${en.asked?'':bringBtn(en)}<button class="btn ghost" data-act="send-inc" data-v="${en.id}">📄 Send this check-in (PDF)</button><button class="btn" data-act="finish">Done</button></div></section>`;
+    return `<section class="cel">${top}<div class="celwrap" aria-hidden="true">${celConf()}<img class="celg" src="${WIMG.guy}" alt=""><span class="celb">Nice work!</span></div><h1>You Processed That.</h1><p class="sub" style="margin-bottom:8px;color:var(--ink)">You paused, named what you felt, and stayed with it.</p><p style="margin:0 0 14px;color:var(--ink);font-size:16px;line-height:1.45">Research shows that naming a feeling and noticing it in your body can lower its intensity. With practice, it helps you respond to hard moments instead of reacting.${en.after>5?' Be gentle with yourself today.':''}</p>${receiptHTML(en.id)}${top?'':sf}${su}<div class="stack">${nudge}${en.asked?'':bringBtn(en)}<button class="btn ghost" data-act="send-inc" data-v="${en.id}">📄 Send this check-in (PDF)</button><button class="btn" data-act="finish">Done</button></div></section>`;
   }
-  return `<section><div class="doneart">${ART.check}</div><h1>Check-In Saved</h1><p class="sub" style="margin-bottom:12px">${msg}</p>${receiptHTML(en.id)}${sf}${su}<div class="stack">${nudge}${en.asked?'':bringBtn(en)}<button class="btn ghost" data-act="send-inc" data-v="${en.id}">📄 Send this check-in (PDF)</button><button class="btn" data-act="finish">Done</button></div></section>`;
+  return `<section>${top}<div class="doneart">${ART.check}</div><h1>Check-In Saved</h1><p class="sub" style="margin-bottom:12px">${msg}</p>${receiptHTML(en.id)}${top?'':sf}${su}<div class="stack">${nudge}${en.asked?'':bringBtn(en)}<button class="btn ghost" data-act="send-inc" data-v="${en.id}">📄 Send this check-in (PDF)</button><button class="btn" data-act="finish">Done</button></div></section>`;
 }
 function donePulse(){
   const d=flow.data,f=flagged(d);
@@ -2434,6 +2452,7 @@ function summaryText(list,p){
     else t+=`Weekly pulse (${fmtDay(p.t)}): ${q.phq9!=null?'PHQ-9 '+q.phq9+'/27':'PHQ-2 '+q.phq+'/6'}, GAD-2 ${q.gad}/6, connection ${q.conn}/3, PHQ-9 item 9: ${p.p9}, C-SSRS screener: ${riskName[riskOf(p)]}\n`;
     const pS=S.pulses.slice().sort((a,b)=>new Date(b.t)-new Date(a.t)).find(x=>x.p9!=null);if(pS&&pS.mc)t+=`Safety screen (${fmtDay(pS.t)}): PHQ-9 item 9 ${pS.p9}, C-SSRS screener: ${riskName[riskOf(pS)]}\n`}
   [['body','Body'],['feel','Feelings'],['sx','Symptoms'],['sens','Sensations'],['need','Needs'],['urge','Urges']].forEach(([k,l])=>{const r=tally(list,k).slice(0,3);if(r.length)t+=`${l}: ${r.map(x=>x[0]+' ('+x[1]+')').join(', ')}\n`});
+  {const F=fullsAll(),L=F[0],A=asqAll()[0];if(L)t+=`PHQ-9 (${fmtDay(L.t)}): ${phq9Of(L)}/27, ${phq9Band(phq9Of(L))}; item 9: ${L.fp9}. GAD-7: ${gad7Of(L)}/21, ${gad7Band(gad7Of(L))}.\n`;if(A)t+=`ASQ suicide risk screen (${fmtDay(A.t)}, ${A.src}): ${ASQL[A.r]}.\n`}
   const fl=flagItems(list);if(fl.length)t+='Safety flags: '+fl.map(f=>fmtDay(f.t)+' '+f.f.map(x=>FL[x]).join(', ')).join('; ')+'\n';
   const brs=list.filter(e=>e.bring);if(brs.length)t+='Marked for session: '+brs.map(e=>fmtDay(e.t)).join(', ')+'\n';
   if(p&&p.gen)t+='In general (mood check, '+fmtDay(p.t)+'): '+p.gen+(p.bring?' (marked for session)':'')+'\n';
@@ -2468,6 +2487,24 @@ function entryHTML(e){
   return `<div class="en">${head}<p>${esc((e.feel||[]).join(', ')||'No feelings tagged')}${bodyStr(e)?` · felt in ${esc(bodyStr(e).toLowerCase())}`:''}${e.area?` · ${esc(e.area)}`:''}</p>
     <p class="muted" style="font-size:14px">${[e.prof?'Pattern: '+e.prof:'',e.flash?'First flash: '+e.flash:'',e.mean?'Meant: '+e.mean:'',e.facts?'Fits the situation? '+e.facts:'',e.under?'Underneath: '+e.under:'',e.need?'Needed: '+e.need:'',e.care?'Next: '+e.care:'',e.urge?'Urge: '+e.urge:'',(e.skills||[]).length?'Skills: '+e.skills.map(k=>SK[k]?SK[k].t:k).join(', then '):'',e.helped?'What helped: '+e.helped:'',arr(e.widen).length?'Another way to see it: '+arr(e.widen).join('; '):'',arr(e.step).length?'Small step: '+arr(e.step).join('; '):''].filter(Boolean).map(esc).join(' · ')}</p>${whatHTML(e)}${e.flags&&e.flags.length?`<p><span class="pill hi">Flag</span> ${esc(e.flags.map(f=>FL[f]).join('; '))}</p>`:''}${e.bring?'<p><span class="pill mid">Marked for session</span></p>':''}</div>`;
 }
+function asqAll(){return real(S.pulses).filter(p=>p.asq1!=null).map(p=>({t:p.t,r:asqRes(p),p,src:'Mood check'})).concat(real(S.entries).filter(e=>e.asq1!=null).map(e=>({t:e.t,r:asqRes(e),p:e,src:'Check-in (tapped Hurt myself)'}))).sort((a,b)=>new Date(b.t)-new Date(a.t))}
+function fullsAll(){return real(S.pulses).filter(p=>phq9Of(p)!=null||gad7Of(p)!=null).sort((a,b)=>new Date(b.t)-new Date(a.t))}
+function phq4Avg(from,to){const L=real(S.pulses).filter(p=>{const t=+new Date(p.t);return t>=from&&t<to&&phq4Of(p)!=null});return L.length?{v:L.reduce((a,p)=>a+phq4Of(p),0)/L.length,n:L.length}:null}
+function measuresCard(){
+  const F=fullsAll(),L=F[0],Pv=F[1],now=Date.now(),q7=phq4Avg(now-7*DAY,now+DAY),qp=phq4Avg(now-14*DAY,now-7*DAY),A=asqAll()[0];
+  const pill=(t,c)=>`<span class="pill ${c}">${esc(t)}</span>`,lvl=b=>/evere/.test(b)?'hi':/Moderate/.test(b)?'mid':'lo';
+  const ch=(a,b)=>a==null||b==null?'':a<b?' · down '+(b-a)+' from '+b:a>b?' · up '+(a-b)+' from '+b:' · same as last';
+  const row=(name,v,max,band,sub)=>`<div class="mb" style="grid-template-columns:1fr auto auto"><span>${name}<br><small class="muted">${sub}</small></span><b>${v==null?'-':v+' of '+max}</b>${v==null?'':pill(band,lvl(band))}</div>`;
+  const a9=L&&L.fp9>0;
+  return `<div class="card" style="margin-bottom:12px"><h2>Symptom Measures</h2>
+  ${L?row('Depression (PHQ-9)',phq9Of(L),27,phq9Band(phq9Of(L)),fmtDay(L.t)+ch(phq9Of(L),Pv&&phq9Of(Pv))):'<p class="muted" style="margin:4px 0">No PHQ-9 or GAD-7 yet. They come with the next mood check.</p>'}
+  ${L?row('Anxiety (GAD-7)',gad7Of(L),21,gad7Band(gad7Of(L)),fmtDay(L.t)+ch(gad7Of(L),Pv&&gad7Of(Pv))):''}
+  ${L?`<div class="mb" style="grid-template-columns:1fr auto auto"><span>PHQ-9 item 9<br><small class="muted">Thoughts of death or self-harm</small></span><b>${L.fp9} of 3</b>${pill(a9?'Flagged':'None',a9?'hi':'lo')}</div>`:''}
+  ${row('Daily quick check (PHQ-4)',q7?q7.v.toFixed(1):null,12,phq4Band(q7?Math.round(q7.v):null),'7-day average'+(q7?', '+q7.n+' check'+(q7.n===1?'':'s'):'')+(q7&&qp?' · prior week '+qp.v.toFixed(1):''))}
+  ${A?`<div class="mb" style="grid-template-columns:1fr auto"><span>Suicide risk screen (ASQ)<br><small class="muted">${fmtDay(A.t)} · ${esc(A.src)}</small></span>${pill(ASQL[A.r],A.r==='neg'?'lo':'hi')}</div>`:''}
+  <p class="muted" style="margin:10px 0 0;font-size:13px">Screeners, not diagnoses. Full PHQ-9 and GAD-7 every 14 days, or sooner when the daily check scores 3 or more on either pair. The ASQ opens when item 9 is above 0 or the client taps Hurt myself.</p></div>`;
+}
+function asqBanner(){const A=asqAll()[0];if(!A||A.r==='neg'||Date.now()-new Date(A.t)>14*DAY)return '';const yes=[1,2,3,4,5].filter(i=>A.p['asq'+i]==='yes').map(i=>'Q'+i);return `<div class="flag" role="alert"><b>Safety flag · ASQ ${esc(ASQL[A.r])}</b><p style="margin:6px 0 0">${fmtDay(A.t)}, ${esc(A.src)}. Yes to ${yes.join(', ')}.</p><p class="muted" style="margin:6px 0 0;font-size:13px">${A.r==='acute'?'Acute positive: the ASQ calls for an immediate full safety evaluation.':'Non-acute positive: the ASQ calls for a brief suicide safety assessment.'} The client was shown 988 and 911.</p></div>`}
 function sessionHTML(){
   const days=S.range,end=new Date();end.setHours(24,0,0,0);const start=+end-days*DAY;
   const list=S.entries.filter(e=>{const t=+new Date(e.t);return t>=start&&t<+end}).sort((a,b)=>new Date(a.t)-new Date(b.t));
@@ -2481,7 +2518,7 @@ function sessionHTML(){
     const flag=v=>v>=3?'<span class="pill hi">Above cutoff</span>':'<span class="pill lo">Below cutoff</span>';
     const yes=[['cs1','Wished to be dead'],['cs2','Suicidal thoughts'],['cs3','Thought about method'],['cs4','Some intent'],['cs5','Plan with intent'],['cs6','Past attempt or preparation']].filter(x=>p[x[0]]==='yes').map(x=>x[1]+(x[0]==='cs6'?(p.cs6b==='recent'?' (past 3 months)':' (longer ago)'):''));
     const p9=p.p9>0;
-    if(rk>0||p9)banner=`<div class="flag" role="alert"><b>Safety flag · ${p.sample?'Example · ':''}${riskName[rk]} on the C-SSRS screener</b><p style="margin:6px 0 0">PHQ-9 item 9 scored ${p.p9} of 3.${yes.length?' Yes to: '+esc(yes.join('; '))+'.':''}</p><p class="muted" style="margin:6px 0 0;font-size:13px">Reported ${fmtDay(p.t)}. Follow your safety protocol and consult your supervisor.</p></div>`;
+    if(rk>0)banner=`<div class="flag" role="alert"><b>Safety flag · ${p.sample?'Example · ':''}${riskName[rk]} on the C-SSRS screener</b><p style="margin:6px 0 0">PHQ-9 item 9 scored ${p.p9} of 3.${yes.length?' Yes to: '+esc(yes.join('; '))+'.':''}</p><p class="muted" style="margin:6px 0 0;font-size:13px">Reported ${fmtDay(p.t)}. Follow your safety protocol and consult your supervisor.</p></div>`;
     const phqRow=q.phq9!=null?`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Depression (PHQ-9)</span><b>${q.phq9} of 27</b><span class="pill ${q.phq9>=10?'hi':q.phq9>=5?'mid':'lo'}">${phqBand(q.phq9)}</span></div>`:`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Low mood (PHQ-2)</span><b>${q.phq} of 6</b>${flag(q.phq)}</div>`;
     const lv=(v,L)=>`<span class="pill ${['lo','mid','hi'][v]}">${L[v]}</span>`;
     const abc=p.slp!=null?`<div class="mb" style="grid-template-columns:1fr auto"><span>Sleep</span>${lv(p.slp,['Mostly good','Mixed','Mostly poor'])}</div><div class="mb" style="grid-template-columns:1fr auto"><span>Eating and movement</span>${lv(p.eat,['Mostly steady','Mixed','Mostly off'])}</div><div class="mb" style="grid-template-columns:1fr auto"><span>Alcohol or drugs to cope</span>${lv(p.sub,['Not at all','A little','More than they want'])}</div>`:'';
@@ -2490,25 +2527,26 @@ function sessionHTML(){
     ${phqRow}
     <div class="mb" style="grid-template-columns:1fr auto auto"><span>Item 9 (death or self-harm thoughts)</span><b>${p.p9} of 3</b><span class="pill ${p9?'hi':'lo'}">${p9?'Flagged':'None'}</span></div>
     <div class="mb" style="grid-template-columns:1fr auto auto"><span>Anxiety (GAD-2)</span><b>${q.gad} of 6</b>${flag(q.gad)}</div>
-    ${p9?`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Suicide risk screen (C-SSRS)</span><span></span><span class="pill ${rk>=3?'hi':rk>=1?'mid':'lo'}">${riskName[rk]}</span></div>`:''}
+    ${rk>0?`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Suicide risk screen (C-SSRS)</span><span></span><span class="pill ${rk>=3?'hi':rk>=1?'mid':'lo'}">${riskName[rk]}</span></div>`:''}
     <div class="mb" style="grid-template-columns:1fr auto"><span>Felt connected</span><b>${cl}</b></div>
     ${abc}${abcd}
     ${p.good?`<p style="margin:10px 0 0"><span class="muted">Went well:</span> ${esc(p.good)}</p>`:''}${p.talk?`<p style="margin:6px 0 0"><span class="muted">Wants to discuss:</span> ${esc(p.talk)}</p>`:''}${p.gen?`<p style="margin:6px 0 0"><span class="muted">In general:</span> ${esc(p.gen)}</p>`:''}
-    <p class="muted" style="margin:10px 0 0;font-size:13px">Screeners, not diagnoses. A PHQ-2 of 3 or more opens the rest of the PHQ-9. Item 9 is asked every week; any score above 0 opens the C-SSRS screener and shows the client the safety buttons.</p></div>`}
+    <p class="muted" style="margin:10px 0 0;font-size:13px">Screeners, not diagnoses. A PHQ-2 of 3 or more opens the rest of the PHQ-9. Item 9 is asked every week; any score above 0 opens the ASQ suicide risk screen and shows the client the safety buttons.</p></div>`}
   else if(p){
     const pS=S.pulses.slice().sort((a,b)=>new Date(b.t)-new Date(a.t)).find(x=>x.p9!=null),q=pscore(p),wk=moodWk();
     const avg=f=>wk.length?wk.reduce((a,x)=>a+f(x),0)/wk.length:null,am=avg(x=>x.p1+x.p2),aa=avg(x=>x.g1+x.g2);
     let rk=0,safe='<p class="muted" style="margin:8px 0 0;font-size:14px">The weekly safety question has not been answered yet.</p>';
     if(pS){rk=riskOf(pS);const yes=[['cs1','Wished to be dead'],['cs2','Suicidal thoughts'],['cs3','Thought about method'],['cs4','Some intention'],['cs5','Plan with intent'],['cs6','Past attempt or preparation']].filter(x=>pS[x[0]]==='yes').map(x=>x[1]+(x[0]==='cs6'?(pS.cs6b==='recent'?' (past 3 months)':' (longer ago)'):''));
-      if(rk>0||pS.p9>0)banner=`<div class="flag" role="alert"><b>Safety flag · ${riskName[rk]} on the C-SSRS screener</b><p style="margin:6px 0 0">PHQ-9 item 9 scored ${pS.p9} of 3.${yes.length?' Yes to: '+esc(yes.join('; '))+'.':''}</p><p class="muted" style="margin:6px 0 0;font-size:13px">Reported ${fmtDay(pS.t)}. Follow your safety protocol and consult your supervisor.</p></div>`;
-      safe=`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Item 9, ${fmtDay(pS.t)}</span><b>${pS.p9} of 3</b><span class="pill ${pS.p9>0?'hi':'lo'}">${pS.p9>0?'Flagged':'None'}</span></div>`+(pS.p9>0?`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Suicide risk screen (C-SSRS)</span><span></span><span class="pill ${rk>=3?'hi':rk>=1?'mid':'lo'}">${riskName[rk]}</span></div>`:'')}
+      if(rk>0)banner=`<div class="flag" role="alert"><b>Safety flag · ${riskName[rk]} on the C-SSRS screener</b><p style="margin:6px 0 0">PHQ-9 item 9 scored ${pS.p9} of 3.${yes.length?' Yes to: '+esc(yes.join('; '))+'.':''}</p><p class="muted" style="margin:6px 0 0;font-size:13px">Reported ${fmtDay(pS.t)}. Follow your safety protocol and consult your supervisor.</p></div>`;
+      safe=`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Item 9, ${fmtDay(pS.t)}</span><b>${pS.p9} of 3</b><span class="pill ${pS.p9>0?'hi':'lo'}">${pS.p9>0?'Flagged':'None'}</span></div>`+(rk>0?`<div class="mb" style="grid-template-columns:1fr auto auto"><span>Suicide risk screen (C-SSRS)</span><span></span><span class="pill ${rk>=3?'hi':rk>=1?'mid':'lo'}">${riskName[rk]}</span></div>`:'')}
     const row=(l,v,a)=>`<div class="mb" style="grid-template-columns:1fr auto auto"><span>${l}</span><b>${v} of 6</b><span class="muted" style="font-size:14px">${a==null?'':'7-day avg '+a.toFixed(1)}</span></div>`;
     pul=`<div class="card" style="margin-bottom:12px"><div class="row"><h2>Mood Check</h2><span class="muted" style="font-size:14px">${fmtDay(p.t)}</span></div>
     ${row('Interest and mood, past 24 hours',q.phq,am)}${row('Worry, past 24 hours',q.gad,aa)}${safe}
     ${p.good?`<p style="margin:10px 0 0"><span class="muted">Went well:</span> ${esc(p.good)}</p>`:''}${p.talk?`<p style="margin:6px 0 0"><span class="muted">Wants to discuss:</span> ${esc(p.talk)}</p>`:''}${p.gen?`<p style="margin:6px 0 0"><span class="muted">In general:</span> ${esc(p.gen)}</p>`:''}
-    <p class="muted" style="margin:10px 0 0;font-size:13px">Daily self-reported mood check (4 questions about the past 24 hours). It shows trends and is not a screener score. Item 9 is asked once a week; any score above 0 opens the C-SSRS screener and shows the client the safety buttons.</p></div>`}
+    <p class="muted" style="margin:10px 0 0;font-size:13px">Daily self-reported mood check (4 questions about the past 24 hours). It shows trends and is not a screener score. Item 9 is asked once a week; any score above 0 opens the ASQ suicide risk screen and shows the client the safety buttons.</p></div>`}
+  pul=measuresCard()+pul;{const ab=asqBanner();if(ab)banner=ab+banner}
   const fl=flagItems(list);
-  const fbanner=fl.length?`<div class="flag" role="alert"><b>Safety flags from check-ins</b><ul>${fl.map(f=>`<li>${fmtDay(f.t)} · ${f.door}${f.sample?' (example)':''}: ${esc(f.f.map(x=>FL[x]).join('; '))}</li>`).join('')}</ul>${fl.some(f=>f.f.includes('children'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">Children flag: review your mandated-reporter obligations.</p>':''}${fl.some(f=>f.f.some(x=>x==='afraid'||x==='violence'||x==='hurt'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">The client was stopped and shown resources. Follow your safety protocol and do not rely on the app alone.</p>':''}${fl.some(f=>f.f.includes('harm'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">Thoughts of hurting self or others at a 9 to 10 check-in. Follow your safety protocol and consult your supervisor.</p>':''}</div>`:'';
+  const fbanner=fl.length?`<div class="flag" role="alert"><b>Safety flags from check-ins</b><ul>${fl.map(f=>`<li>${fmtDay(f.t)} · ${f.door}${f.sample?' (example)':''}: ${esc(f.f.map(x=>FL[x]).join('; '))}</li>`).join('')}</ul>${fl.some(f=>f.f.includes('children'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">Children flag: review your mandated-reporter obligations.</p>':''}${fl.some(f=>f.f.some(x=>x==='afraid'||x==='violence'||x==='hurt'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">The client was stopped and shown resources. Follow your safety protocol and do not rely on the app alone.</p>':''}${fl.some(f=>f.f.includes('harm'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">Thoughts of hurting self or others: answered yes at a very high check-in, or tapped the Hurt myself urge. Follow your safety protocol and consult your supervisor.</p>':''}</div>`:'';
   const ins=insights(list,p);
   const insH=ins.length?`<div class="card" style="margin-bottom:12px"><h2>Possible Threads</h2><p class="muted" style="margin:0 0 10px;font-size:13px">Pulled from the data. Not a diagnosis.</p><ul class="insights">${ins.map(i=>`<li>${i}</li>`).join('')}</ul></div>`:'';
   const rl=relOf(list);
@@ -2826,36 +2864,53 @@ function makePDF(){
   P.para(meta,9.5,false,GRAY,{gap:6});
   const bx=P.y();const lines=wrapT('For personal reflection and education only. This report shows only what you entered. It is not therapy, medical or mental health advice, a diagnosis, or treatment, and it does not replace professional care. If you are in crisis, call or text 988 (U.S.) or call 911.',8.8,false,W-2*M-16);
   const bh=lines.length*12.5+12;P.rect(M,bx,W-2*M,bh,[242,237,248]);lines.forEach((l,i)=>P.text(M+8,bx+16+i*12.5,l,8.8,false,[60,75,78]));P.sety(bx+bh+10);
+  {const inP2=t=>{const x=+new Date(t);return x>=o.start&&x<o.end},AP=asqAll().filter(a=>inP2(a.t)&&a.r!=='neg'),F9=fullsAll().filter(p=>inP2(p.t)&&p.fp9>0);
+   if(AP.length||F9.length){const msg=(AP.length?'ASQ suicide risk screen: '+AP.map(a=>ASQL[a.r]+' ('+new Date(a.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})+')').join('; ')+'. ':'')+(F9.length?'PHQ-9 item 9 above 0 on '+F9.map(p=>new Date(p.t).toLocaleDateString(undefined,{month:'short',day:'numeric'})).join(', ')+'.':'');
+    const ls=wrapT(msg,9.5,false,W-2*M-20),h=ls.length*13+30;P.need(h+8);const y=P.y();P.rect(M,y,W-2*M,h,[252,228,224]);P.rect(M,y,4,h,[190,60,45]);P.text(M+12,y+16,'SAFETY FLAG',10,true,[170,50,40]);ls.forEach((l,k)=>P.text(M+12,y+30+k*13,l,9.5,false,[60,30,30]));P.sety(y+h+10)}}
   P.h('At a glance');
   const y0=P.y(),bw=(W-2*M-20)/3,vals=[[String(o.n),'Check-ins'],[o.n?o.avgStart.toFixed(1):'-','Average start (0-10)'],[o.avgEnd!=null?o.avgEnd.toFixed(1):'-','Average end (0-10)']];
   vals.forEach((v,i)=>{const x=M+i*(bw+10);P.rect(x,y0,bw,52,[247,243,251]);P.text(x+10,y0+27,v[0],22,true,TEAL);P.text(x+10,y0+43,v[1],8.5,false,GRAY)});P.sety(y0+64);
+  const tbl=(head,cols,rows)=>{P.need(16+Math.min(rows.length,3)*13);let y=P.y();head.forEach((h,i)=>P.text(M+cols[i],y+9,h,8.5,true,GRAY));P.sety(y+14);
+    rows.forEach(r=>{const wr=r.map((c,i)=>wrapT(String(c==null||c===''?'-':c),9,false,((i<r.length-1?cols[i+1]:W-2*M)-cols[i])*.9-10));const h=Math.max(...wr.map(x=>x.length))*12+3;P.need(h);const yy=P.y();wr.forEach((ls,i)=>ls.forEach((l,j)=>P.text(M+cols[i],yy+9+j*12,l,9,i===0)));P.sety(yy+h)})};
+  const fd=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   const inP=t=>{const x=+new Date(t);return x>=o.start&&x<o.end};
   const MCL=real(S.pulses).filter(x=>(x.mc||x.p1!=null)&&inP(x.t)).sort((a,b)=>new Date(b.t)-new Date(a.t));
   const DYL=Object.keys(S.daily||{}).filter(k=>{const x=S.daily[k];return x&&!x.kid&&(x.sl!=null||x.sq!=null||x.ea!=null||(x.us&&x.us.length))&&inP(k+'T12:00:00')}).sort().reverse();
   const CLL=(S.calms||[]).filter(c=>inP(c.t)).sort((a,b)=>new Date(b.t)-new Date(a.t));
   {const y1=P.y(),v2=[[String(MCL.length),'Mood checks'],[String(DYL.length),'Diary days'],[String(CLL.length),'Calming exercises']];v2.forEach((v,i)=>{const x=M+i*(bw+10);P.rect(x,y1,bw,52,[247,243,251]);P.text(x+10,y1+27,v[0],22,true,TEAL);P.text(x+10,y1+43,v[1],8.5,false,GRAY)});P.sety(y1+64)}
+  {const FL=fullsAll().filter(p=>inP(p.t)),AL=asqAll().filter(a=>inP(a.t)),Lf=FL[0],Pf=FL[1],q=phq4Avg(o.start,o.end);
+   P.h('Symptom measures');
+   const rows=[];
+   if(Lf){const a=phq9Of(Lf),b=gad7Of(Lf);
+     rows.push(['Depression (PHQ-9)',a==null?'-':a+' of 27',phq9Band(a),fd(Lf.t),Pf&&phq9Of(Pf)!=null?String(phq9Of(Pf))+' ('+fd(Pf.t)+')':'-']);
+     rows.push(['Anxiety (GAD-7)',b==null?'-':b+' of 21',gad7Band(b),fd(Lf.t),Pf&&gad7Of(Pf)!=null?String(gad7Of(Pf))+' ('+fd(Pf.t)+')':'-']);
+     rows.push(['PHQ-9 item 9 (thoughts of death or self-harm)',Lf.fp9+' of 3',Lf.fp9>0?'FLAGGED':'None',fd(Lf.t),'-'])}
+   if(q)rows.push(['Daily quick check (PHQ-4), average',q.v.toFixed(1)+' of 12',phq4Band(Math.round(q.v)),q.n+' in period','-']);
+   if(AL.length)rows.push(['Suicide risk screen (ASQ), latest',ASQL[AL[0].r],AL[0].r==='neg'?'':'FLAGGED',fd(AL[0].t),AL.length>1?AL.length+' screens in period':'-']);
+   if(rows.length){tbl(['Measure','Score','Level','Date','Previous'],[0,190,275,375,440],rows)}else P.para('No PHQ-9, GAD-7, quick checks or ASQ screens in this period.',9.5,false,GRAY,{gap:4});
+   P.para('Screeners, not diagnoses. PHQ-9: 0 to 4 minimal, 5 to 9 mild, 10 to 14 moderate, 15 to 19 moderately severe, 20 to 27 severe. GAD-7: 0 to 4 minimal, 5 to 9 mild, 10 to 14 moderate, 15 to 21 severe.',8.5,false,GRAY,{gap:6});
+   if(Lf){P.need(120);P.h('Latest PHQ-9 and GAD-7, item by item ('+fd(Lf.t)+')');P.para('Over the last 2 weeks, how often bothered by: 0 not at all, 1 several days, 2 more than half the days, 3 nearly every day.',8.5,false,GRAY,{gap:4});
+     tbl(['PHQ-9 item','Score'],[0,440],PHQ9T.map((t,i)=>[(i+1)+'. '+t,Lf['fp'+(i+1)]==null?'-':String(Lf['fp'+(i+1)])+(i===8&&Lf.fp9>0?'  FLAGGED':'')]).concat([['Total',(phq9Of(Lf)==null?'-':phq9Of(Lf))+' of 27, '+phq9Band(phq9Of(Lf))]]));
+     P.sety(P.y()+6);tbl(['GAD-7 item','Score'],[0,440],GAD7T.map((t,i)=>[(i+1)+'. '+t,Lf['fg'+(i+1)]==null?'-':String(Lf['fg'+(i+1)])]).concat([['Total',(gad7Of(Lf)==null?'-':gad7Of(Lf))+' of 21, '+gad7Band(gad7Of(Lf))]]))}
+   if(AL.length){P.need(110);P.h('Ask Suicide-Screening Questions (ASQ, NIMH)');
+     AL.slice(0,5).forEach(A=>{P.para(fd(A.t)+', '+A.src+': '+ASQL[A.r]+'.',10,true,A.r==='neg'?null:[180,60,45],{gap:2});tbl(['Question','Answer'],[0,440],[1,2,3,4,5].filter(i=>A.p['asq'+i]!=null).map(i=>[i+'. '+ASQT[i-1],A.p['asq'+i]==='yes'?'YES':'No']));P.sety(P.y()+6)});
+     P.para('Yes to any of questions 1 to 4 is a positive screen. Yes to question 5 is an acute positive screen (imminent risk) that calls for an immediate full safety evaluation. The client was shown 988 and 911 when the screen opened.',8.5,false,GRAY,{gap:6})}
+  }
+
   {const B=pbuckets(pgran()),SR=pseries(B),G=pgreen(B);
-   if(SR.some(k=>k.ci!=null||k.mo!=null)){P.need(230);P.h('How you have been feeling ('+({d:'by day',w:'by week',m:'by month'})[pgran()]+')');
-    const cx0=M+24,cw=W-2*M-28,cy0=P.y()+4,ch=150,n=SR.length,bw2=cw/n,X=i=>cx0+bw2*(i+.5),Y=v=>cy0+v/10*ch;
-    P.rect(cx0,Y(0),cw,Y(3)-Y(0),[221,241,227]);P.rect(cx0,Y(3),cw,Y(6)-Y(3),[251,241,214]);P.rect(cx0,Y(6),cw,Y(10)-Y(6),[248,227,223]);
-    [0,3,6,10].forEach(v=>P.text(M+6,Y(v)+3,String(v),8,false,GRAY));
-    const lab=Math.ceil(n/7);SR.forEach((k,i)=>{if(i%lab===0||i===n-1)P.text(X(i)-tw(k.l,7.5)/2,cy0+ch+13,k.l,7.5,false,GRAY)});
-    const ln=(key,c)=>{let p=null;SR.forEach((k,i)=>{const v=k[key];if(v==null){p=null;return}if(p)P.line(p[0],p[1],X(i),Y(v),c,2);p=[X(i),Y(v)]});SR.forEach((k,i)=>{if(k[key]!=null)P.dot(X(i),Y(k[key]),3.4,c)})};
-    ln('mo',[233,112,94]);ln('ci',[94,62,133]);P.sety(cy0+ch+22);
-    P.para('Purple: average starting distress on check-ins. Coral: mood checks. Higher on the graph is calmer. The green band at the top is 0 to 3.',8.5,false,GRAY,{gap:6});
+   if(SR.some(k=>k.ci!=null||k.mo!=null)){P.need(220);P.h('Average distress ('+({d:'by day',w:'by week',m:'by month'})[pgran()]+')');
+    {const cx0=M+24,cw=W-2*M-28,cy0=P.y()+14,ch=140,n=SR.length,bw2=cw/n,Y=v=>cy0+ch-v/10*ch,vals=SR.map(k=>{const a=[k.ci,k.mo].filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null});
+     [0,5,10].forEach(v=>{P.line(cx0,Y(v),cx0+cw,Y(v),[225,220,232],.6);P.text(M+6,Y(v)+3,String(v),8,false,GRAY)});
+     vals.forEach((v,i)=>{if(v==null)return;const x=cx0+i*bw2+bw2*.18,w=bw2*.64,h=Math.max(2,v/10*ch),c=v<=3?[120,190,140]:v<=6?[236,196,96]:[226,120,104];P.rect(x,Y(v),w,h,c);if(bw2>14)P.text(x+w/2-tw(v.toFixed(1),7.5)/2,Y(v)-4,v.toFixed(1),7.5,true,GRAY)});
+     const lab=Math.ceil(n/8);SR.forEach((k,i)=>{if(i%lab===0||i===n-1)P.text(cx0+i*bw2+bw2/2-tw(k.l,7.5)/2,cy0+ch+13,k.l,7.5,false,GRAY)});
+     P.sety(cy0+ch+22);P.para('Each bar is the average of check-in starting distress and daily quick checks, on a 0 to 10 scale. Lower is better. Green 0 to 3, yellow 4 to 6, red 7 to 10.',8.5,false,GRAY,{gap:6})}
+
     if(G.n){P.need(60);const y=P.y();P.text(M,y+22,G.pct+'%',26,true,[46,125,79]);P.text(M+70,y+14,'of the time you were in the green zone',10.5,true);
      P.text(M+70,y+28,G.prev==null?'Based on '+G.n+' readings.':G.pct>G.prev?'Up from '+G.prev+'% in the period before.':G.pct<G.prev?'Down from '+G.prev+'% in the period before.':'About the same as the period before.',9,false,GRAY);
      const bx=M,bw3=W-2*M,by=y+40;P.rect(bx,by,bw3*G.g/G.n,9,[158,214,174]);P.rect(bx+bw3*G.g/G.n,by,bw3*G.y/G.n,9,[244,217,140]);P.rect(bx+bw3*(G.g+G.y)/G.n,by,bw3*G.r/G.n,9,[240,179,168]);P.sety(by+20)}
     const WY=pwhy(B);if(WY.length){P.h('What stood out');WY.forEach(t=>{P.need(16);const y=P.y();P.dot(M+3,y+7,1.8,TEAL);P.para(t,10,false,null,{x:M+12,gap:3})})}
    }}
   if(o.n){
-    P.need(210);P.h('Distress before and after each check-in');
-    const cx0=M+26,cw=W-2*M-30,cy0=P.y()+4,ch=150,X=t=>cx0+(t-o.start)/(o.end-o.start)*cw,Y=v=>cy0+(1-v/10)*ch;
-    P.rect(cx0,Y(1),cw,Y(0)-Y(1),[214,236,232]);
-    [0,5,10].forEach(v=>{P.line(cx0,Y(v),cx0+cw,Y(v),[205,218,220],.6);P.text(M+8,Y(v)+3,String(v),8,false,GRAY)});
-    const step=pstep(days);for(let i=0;i<days;i+=step){const t=o.start+(i+.5)*DAY;P.text(X(t)-8,cy0+ch+13,plab(t,days),7.5,false,GRAY)}
-    o.list.forEach(e=>{const x=X(+new Date(e.t));if(e.after!=null){P.line(x,Y(e.level),x,Y(e.after),[150,170,172],1.2);P.dot(x,Y(e.after),3.6,[38,150,140])}P.dot(x,Y(e.level),3.6,e.level>=7?[214,96,80]:[220,160,60])});
-    P.sety(cy0+ch+22);P.para('Amber dot: where each check-in started. Green dot: where it ended. The shaded band is the goal, 0 or 1.',8.5,false,GRAY,{gap:4});
     {const per=days<=14?1:7,nb=Math.ceil(days/per),cnt=Array(nb).fill(0);o.list.forEach(e=>{const i=Math.min(nb-1,Math.floor((+new Date(e.t)-o.start)/(per*DAY)));if(i>=0)cnt[i]++});
      P.need(150);P.h(per===1?'Check-ins per day':'Check-ins per week');const by=P.y()+6,bh=90,bw=(W-2*M-30)/nb,mx=Math.max(1,...cnt);
      cnt.forEach((c,i)=>{const h=c/mx*bh,x=M+24+i*bw;if(c)P.rect(x+bw*.18,by+bh-h,bw*.64,h,[38,150,140]);if(c)P.text(x+bw/2-3,by+bh-h-3,String(c),7.5,true,TEAL);if(nb<=16||i%Math.ceil(nb/12)===0)P.text(x+bw*.1,by+bh+12,plab(o.start+i*per*DAY+DAY/2,days),7,false,GRAY)});
@@ -2890,11 +2945,8 @@ function makePDF(){
       rows.forEach(r=>{const ls=wrapT(String(r[1]),9.5,false,W-2*M-118);P.need(ls.length*13+3);const yy=P.y();P.text(M+8,yy+10,r[0],9,true,GRAY);ls.forEach((l,i)=>P.text(M+118,yy+10+i*13,l,9.5));P.sety(yy+ls.length*13+3)});
       P.sety(P.y()+8)});
   }
-  const tbl=(head,cols,rows)=>{P.need(16+Math.min(rows.length,3)*13);let y=P.y();head.forEach((h,i)=>P.text(M+cols[i],y+9,h,8.5,true,GRAY));P.sety(y+14);
-    rows.forEach(r=>{const wr=r.map((c,i)=>wrapT(String(c==null||c===''?'-':c),9,false,(i<r.length-1?cols[i+1]:W-2*M)-cols[i]-8));const h=Math.max(...wr.map(x=>x.length))*12+3;P.need(h);const yy=P.y();wr.forEach((ls,i)=>ls.forEach((l,j)=>P.text(M+cols[i],yy+9+j*12,l,9,i===0)));P.sety(yy+h)})};
-  const fd=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
-  if(MCL.length){P.h('Mood checks');P.para('Each item is how often it happened, from 0 (not at all) to 3 (nearly every day). Newest first.',9,false,GRAY,{gap:4});
-    const F=v=>v==null?'-':String(v);tbl(['Date','Little interest','Down','Nervous','Worrying','Notes'],[0,95,170,215,270,330],MCL.slice(0,40).map(x=>[fd(x.t),F(x.p1),F(x.p2),F(x.g1),F(x.g2),(x.gen||'')]))}
+  if(MCL.length){P.h('Daily quick checks (PHQ-4 items, past 24 hours)');P.para('Each item 0 (not at all) to 3 (very much). Total 0 to 12: 0 to 2 none, 3 to 5 mild, 6 to 8 moderate, 9 to 12 severe. Newest first.',9,false,GRAY,{gap:4});
+    const F=v=>v==null?'-':String(v);tbl(['Date','Interest','Down','Nervous','Worry','Total of 12','Notes'],[0,90,140,180,225,265,340],MCL.slice(0,40).map(x=>{const t=phq4Of(x);return [fd(x.t),F(x.p1),F(x.p2),F(x.g1),F(x.g2),t==null?'-':t+' '+phq4Band(t),(x.gen||'')]}))}
   if(DYL.length){P.h('Diary');P.para('Sleep, eating and substances logged for each day. Newest first.',9,false,GRAY,{gap:4});
     const D=(k,v)=>v==null?'-':DAILY[k].o[v];tbl(['Day','Sleep','Sleep quality','Eating','Alcohol, drugs, caffeine'],[0,95,170,270,360],DYL.slice(0,40).map(k=>{const x=S.daily[k];return [fd(k+'T12:00:00'),D('sl',x.sl),D('sq',x.sq),D('ea',x.ea),(x.us||[]).join(', ')]}))}
   {const mo=new Date(),ms=+new Date(mo.getFullYear(),mo.getMonth(),1),mN=(S.calms||[]).filter(c=>+new Date(c.t)>=ms).length;
@@ -2902,7 +2954,7 @@ function makePDF(){
    if(CLL.length){const by={};CLL.forEach(c=>{const n=SK[c.k]?SK[c.k].t:c.k;by[n]=(by[n]||0)+1});P.para('Most used: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+' ('+x[1]+')').join(', ')+'.',9.5,false,GRAY,{gap:4});
      tbl(['When','Exercise'],[0,150],CLL.slice(0,30).map(c=>{const d=new Date(c.t);return [fd(c.t)+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),SK[c.k]?SK[c.k].t:c.k]}))}}
   P.h('About this report');
-  P.para('This report was made on your device from the entries you chose to make. Nothing was sent to anyone. Trends are simple comparisons of your own numbers and can be affected by how often you check in. Distress ratings run from 0 (calm) to 10 (most distress). The daily mood check uses short mood and worry questions adapted from public screening questionnaires and reworded to cover the past 24 hours; its scores are not screener scores and are not a diagnosis.',9,false,GRAY,{gap:4});
+  P.para('This report was made on your device from the entries you chose to make. Nothing was sent to anyone. Trends are simple comparisons of your own numbers and can be affected by how often you check in. Distress ratings run from 0 (calm) to 10 (most distress). The daily quick check uses the four PHQ-4 items asked about the past 24 hours (the published form asks about 2 weeks), so it shows trends rather than a validated score. The PHQ-9 and GAD-7 use the published wording and 2-week time frame (Kroenke, Spitzer and Williams; public domain). The ASQ is the Ask Suicide-Screening Questions from the National Institute of Mental Health (public domain). All are screeners, not diagnoses.',9,false,GRAY,{gap:4});
   P.para('Created by Rick Williams, MA, AMFT'+(TX.reg?', CA registration #'+TX.reg:'')+(TX.sup?'. Working under the supervision of '+TX.sup:'')+(TX.clinic?', '+TX.clinic:'')+'. Want to talk to a therapist? California residents may text or call '+TX.show+' for an appointment or consultation (not for emergencies).',9,false,GRAY);
   return P.build([LEGAL_SHORT+' If you are in crisis, call or text 988 or call 911.','My Pocket Therapy Companion  |  Rick Williams, Registered Associate MFT, AMFT #164638  |  Supervised by Anthony Shields, LMFT #92419']);
 }
@@ -3424,7 +3476,7 @@ function finalize(){
   if(flow.kind==='checkin'){
     const T=tierOf(d.level),P=plan(d,T),rr=[],sk=[];
     for(let i=1;i<=3;i++){if(d['r'+i]!=null&&flow.steps.some(x=>x.k==='r'+i)){rr.push(d['r'+i]);sk.push((d.swap&&d.swap['sk'+i])||P[i-1])}}
-    const en={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,door:'in',level:d.level,body:bodyList(d),feel:d.feel||[],area:arr(d.area).join(', '),flash:arr(d.flash).join(', '),mean:arr(d.mean).join(', '),need:arr(d.need).join(', '),urge:arr(d.urge).join(', '),facts:d.facts||'',helped:arr(d.helped).join(', '),note:(d.note||'').trim(),what:(d.what||'').trim(),affect:(d.affect||'').trim(),skills:sk.concat((d.tried||[]).filter(x=>!sk.includes(x))),r:rr,after:rr.length?rr[rr.length-1]:(d.r0!=null?d.r0:(T>0?null:d.level)),flags:(d.sh==='yes'||arr(d.urge).includes('Hurt myself'))?['harm']:[],state:d.state||'',prof:T>0?profile(d):'',opt:d.optSkills||[],kid:KID()?1:0,age:S.age||'adult'};
+    const en={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,door:'in',level:d.level,body:bodyList(d),feel:d.feel||[],area:arr(d.area).join(', '),flash:arr(d.flash).join(', '),mean:arr(d.mean).join(', '),need:arr(d.need).join(', '),urge:arr(d.urge).join(', '),facts:d.facts||'',helped:arr(d.helped).join(', '),note:(d.note||'').trim(),what:(d.what||'').trim(),affect:(d.affect||'').trim(),skills:sk.concat((d.tried||[]).filter(x=>!sk.includes(x))),r:rr,after:rr.length?rr[rr.length-1]:(d.r0!=null?d.r0:(T>0?null:d.level)),flags:(d.sh==='yes'||arr(d.urge).includes('Hurt myself'))?['harm']:[],...(d.asq1!=null?{asq1:d.asq1,asq2:d.asq2,asq3:d.asq3,asq4:d.asq4,asq5:d.asq5,asqR:asqRes(d)}:{}),state:d.state||'',prof:T>0?profile(d):'',opt:d.optSkills||[],kid:KID()?1:0,age:S.age||'adult'};
     en.widen=arr(d.widen).concat((d.widenOwn||'').trim()?[(d.widenOwn||'').trim()]:[]);en.step=arr(d.smallstep).concat((d.smallstepOwn||'').trim()?[(d.smallstepOwn||'').trim()]:[]);
     packEn(en,d,['area','flash','mean','need','care','under','urge','helped','sx','sens','says','ksup']);['area','flash','mean','need','urge','helped','sx','sens','says','ksup'].forEach(k=>{const o=(d[k+'Own']||'').trim();if(o&&arr(d[k]).some(isNS)){en[k+'Own']=o;en[k+'A']=ownJoin(d,k);if(typeof en[k]==='string')en[k]=ownJoin(d,k).join(', ')}});if(d.state==='mixed'&&(d.stateOwn||'').trim())en.stateOwn=d.stateOwn.trim();en.focus=d.focusDone?'done':d.focusStop?'stop':'';if(d.path==='session'&&!PUB()){en.bring=true;en.asked=true}if((d.inv1==='no'&&KID())||d.inv2==='no')en.invNo=1;en.ksup=arr(d.ksup).join(', ');en.under=arr(d.under).join(', ');en.care=arr(d.care).join(', ');en.nxt=d.next||(T>0?'process':'');if(d.bringq){en.bring=d.bringq==='yes';en.asked=true}
     {const sh=arr(d.share);if(sh.includes('therapist')&&!PUB()){en.bring=true;en.asked=true}if(sh.length){en.asked=true;en.shareA=sh;if(d.sent)en.shared=sh.filter(x=>x!=='therapist'&&x!=='here')}}
@@ -3447,7 +3499,7 @@ function finalize(){
     if(o.help||o.pace||o.heard||o.more||o.works||o.block||o.say){S.fb=(S.fb||[]).concat(o);flow.fbId=o.id}
   }else{
     const o={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id};flow.steps.forEach(x=>{if(d[x.k]!==undefined)o[x.k]=typeof d[x.k]==='string'?d[x.k].trim():d[x.k]});
-    o.mc=1;if((d.gen||'').trim())o.gen=d.gen.trim();if(o.bringq){o.bring=o.bringq==='yes';o.asked=true}S.pulses=S.pulses.filter(x=>!x.sample).concat(o);flow.pulseId=o.id;
+    o.mc=1;if((d.gen||'').trim())o.gen=d.gen.trim();{const a=phq9Of(o),b=gad7Of(o);if(a!=null)o.phq9=a;if(b!=null)o.gad7=b;const r=asqRes(o);if(r)o.asqR=r}if(o.bringq){o.bring=o.bringq==='yes';o.asked=true}S.pulses=S.pulses.filter(x=>!x.sample).concat(o);flow.pulseId=o.id;
   }
   persist();
 }
