@@ -888,6 +888,7 @@ textarea.ta{field-sizing:content;min-height:4.5em;max-height:60vh}
 .qexit{margin-left:auto;background:#3a3340;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:36px}
 .soffer{margin:0 0 12px}
 .sfc{margin:0 0 8px;color:#A8473A;font-weight:700;font-size:15px}
+.meas .sub{font-size:15px;line-height:1.35}
 </style>
 
 <div id="splash" role="presentation" aria-hidden="true"><div class="scn" aria-hidden="true"><div class="sky"></div><div class="sun"></div><div class="rays"></div>
@@ -1114,7 +1115,11 @@ const PHQ9T=['Little interest or pleasure in doing things','Feeling down, depres
 const GAD7T=['Feeling nervous, anxious, or on edge','Not being able to stop or control worrying','Worrying too much about different things','Trouble relaxing','Being so restless that it is hard to sit still','Becoming easily annoyed or irritable','Feeling afraid, as if something awful might happen'];
 const ASQT=['In the past few weeks, have you wished you were dead?','In the past few weeks, have you felt that you or your family would be better off if you were dead?','In the past week, have you been having thoughts about killing yourself?','Have you ever tried to kill yourself?','Are you having thoughts of killing yourself right now?'];
 const FQ2='Over the last 2 weeks.';
-const fullSteps=()=>PHQ9T.map((t,i)=>({k:'fp'+(i+1),type:'opt',t,s:FQ2,o:FREQ})).concat(GAD7T.map((t,i)=>({k:'fg'+(i+1),type:'opt',t,s:FQ2,o:FREQ})));
+const PHQ9S=['Little interest or pleasure','Feeling down or hopeless','Sleep trouble','Tired or low energy','Appetite changes','Feeling bad about yourself','Trouble concentrating','Slowed down, or restless','Thoughts of death or self-harm'];
+const GAD7S=['Nervous or on edge','Can\'t stop worrying','Worrying too much','Trouble relaxing','Too restless to sit still','Easily annoyed','Afraid something awful may happen'];
+const fItem=(k,t,sh)=>t.length<=50?{k,type:'opt',lbl:'Last 2 weeks',t,s:'',o:FREQ}:{k,type:'opt',lbl:'Last 2 weeks',t:sh,s:t+'.',o:FREQ};
+const fullSteps=()=>PHQ9T.map((t,i)=>fItem('fp'+(i+1),t,PHQ9S[i])).concat(GAD7T.map((t,i)=>fItem('fg'+(i+1),t,GAD7S[i])));
+const schedFull=()=>{const P=real(S.pulses).filter(p=>p.fp1!=null).map(p=>Date.now()-new Date(p.t));return !P.length||Math.min(...P)>=14*DAY};
 const asqSteps=d=>{const a=[1,2,3,4].map(i=>({k:'asq'+i,type:'opt',t:ASQT[i-1],s:'',o:YN}));if([1,2,3,4].some(i=>d['asq'+i]==='yes'))a.push({k:'asq5',type:'opt',t:ASQT[4],s:'',o:YN});return a};
 const sumK=(p,pre,n)=>{let t=0;for(let i=1;i<=n;i++){const v=p[pre+i];if(v==null)return null;t+=+v}return t};
 const phq9Of=p=>sumK(p,'fp',9),gad7Of=p=>sumK(p,'fg',7);
@@ -1626,10 +1631,15 @@ function txSteps(){return [
  {k:'more',type:'multi',max:5,skip:1,t:'What would you like from therapy?',s:'Tap up to 5.',o:TXMORE},
  {k:'say',type:'text',skip:1,t:'Anything you want your therapist to know?',s:'A line is plenty. Questions and ideas are welcome.'}]}
 function pulseSteps(d){
-  const st=[PQD('p1','Little interest or pleasure in doing things'),PQD('p2','Feeling down, depressed, or hopeless'),PQD('g1','Feeling nervous, anxious, or on edge'),PQD('g2','Not being able to stop or control worrying')];
-  const quickDone=['p1','p2','g1','g2'].every(k=>d[k]!=null);
-  if(quickDone&&(d._full||fullDue(d))){d._full=1;st.push(...fullSteps())}
-  else if(quickDone&&safetyDue())st.push(PQ('p9','Thoughts that you would be better off dead, or of hurting yourself in some way'));
+  if(d._sched==null)d._sched=schedFull()?1:0;
+  let st;
+  if(d._sched){d._full=1;st=fullSteps()}
+  else{
+    st=[PQD('p1','Little interest or pleasure in doing things'),PQD('p2','Feeling down, depressed, or hopeless'),PQD('g1','Feeling nervous, anxious, or on edge'),PQD('g2','Not being able to stop or control worrying')];
+    const quickDone=['p1','p2','g1','g2'].every(k=>d[k]!=null);
+    if(quickDone&&(d._full||fullDue(d))){d._full=1;st.push(...fullSteps())}
+    else if(quickDone&&safetyDue())st.push(PQ('p9','Thoughts that you would be better off dead, or of hurting yourself in some way'));
+  }
   if((d.p9>0)||(d.fp9>0))st.push(...asqSteps(d));
   st.push({k:'recap',type:'recap',t:'Your mood check today',s:'Does this look right?'});
   return st;
@@ -2092,8 +2102,8 @@ function flowHTML(){
   else if(s.type==='pair'){body=s.g.map(g=>`<p class="eyebrow" style="margin-bottom:8px">${esc(g.l)}</p>`+chips(g.o,arr(d[g.k]),'toggle',g.k,s.cmp?'cmp':'')).join('');foot='<button class="btn" data-act="next">Next</button>'}
   else if(s.type==='safety'){body='<div class="chips" role="group">'+SAFE.map(o=>`<button class="chip" data-act="tog-safety" data-v="${o[1]}" aria-pressed="${(d.safety||[]).includes(o[1])}">${esc(o[0])}</button>`).join('')+'</div>';foot=nx()}
   else if(s.type==='recap'){
-    const L=[['Interest or pleasure',d.p1],['Feeling down',d.p2],['Nervous or on edge',d.g1],['Worrying',d.g2]];
-    body='<div class="card asm g2" style="margin-bottom:12px">'+L.map(x=>`<div><p class="eyebrow">${x[0]}</p><b>${x[1]==null?'Skipped':esc(MFREQ[x[1]][0])}</b></div>`).join('')+'</div><label class="lab" for="gen">What is going on in general? (optional)</label><textarea id="gen" class="ta" rows="2" maxlength="2000" placeholder="Anything on your mind." data-bind="gen">'+esc(d.gen||'')+'</textarea>';
+    const fo=d.p1==null&&d.fp1!=null,FL=fo?FREQ:MFREQ,L=[['Interest or pleasure',fo?d.fp1:d.p1],['Feeling down',fo?d.fp2:d.p2],['Nervous or on edge',fo?d.fg1:d.g1],['Worrying',fo?d.fg2:d.g2]];
+    body='<div class="card asm g2" style="margin-bottom:12px">'+(fo?'<p class="eyebrow" style="grid-column:1/-1;margin:0">Last 2 weeks</p>':'')+L.map(x=>`<div><p class="eyebrow">${x[0]}</p><b>${x[1]==null?'Skipped':esc(FL[x[1]][0])}</b></div>`).join('')+'</div><label class="lab" for="gen">What is going on in general? (optional)</label><textarea id="gen" class="ta" rows="2" maxlength="2000" placeholder="Anything on your mind." data-bind="gen">'+esc(d.gen||'')+'</textarea>';
     foot=PUB()?'<button class="btn" data-act="next">Save</button>':'<div style="width:100%;flex:1 1 100%"><p class="eyebrow" style="margin:0 0 8px">Bring this up in session?</p><div style="display:flex;gap:10px"><button class="btn" data-act="pick" data-k="bringq" data-v="yes">Yes</button><button class="btn ghost" data-act="pick" data-k="bringq" data-v="no">Not this time</button></div></div>'}
   else if(s.type==='asm'){
     const bl=bodyList(d).filter(x=>x!=='Numb or nowhere'||bodyList(d).length===1),sn=arr(d.sens);
@@ -2464,7 +2474,7 @@ function diaryHTML(){
   const rp=real(S.pulses).sort((a,b)=>new Date(b.t)-new Date(a.t));
   const done=rp.length&&dayKey(rp[0].t)===dayKey(new Date());
   const arw='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const pulse=done?`<div class="card"><div class="row"><div><h2 style="margin:0">Mood Check</h2><p class="muted" style="margin:2px 0 0;font-size:14px">Done ${rel(rp[0].t)}</p></div><button class="back" data-act="start-pulse">Redo</button></div></div>`:`<button class="door" data-act="start-pulse"><div><b>Mood check is open</b><span>30 seconds. Interest, mood and worry today.</span></div>${arw}</button>`;
+  const pulse=done?`<div class="card"><div class="row"><div><h2 style="margin:0">Mood Check</h2><p class="muted" style="margin:2px 0 0;font-size:14px">Done ${rel(rp[0].t)}</p></div><button class="back" data-act="start-pulse">Redo</button></div></div>`:`<button class="door" data-act="start-pulse"><div><b>Mood check is open</b><span>${schedFull()?'Every 2 weeks: 16 quick taps.':'30 seconds. Interest, mood and worry today.'}</span></div>${arw}</button>`;
   return `<section><button class="back" data-act="tab" data-v="check-in" aria-label="Back to the home page">&lsaquo; Home</button><div class="row" style="align-items:center;gap:10px"><div><h1 style="margin-top:0">Diary Card</h1><p class="sub" style="margin:0 0 14px">Your week at a glance. Your therapist goes over it with you.</p></div><div class="hart">${ART.diary}</div></div><div class="stack">${pulse}${today}<button style="margin-bottom:4px" class="btn big" data-act="diary-done">Save and go to front page</button>${nav}${diaryGrid(dWeek,false)}<div class="card"><h2>Day By Day</h2><p class="muted" style="margin:0;font-size:14px">What you told your therapist, in order.</p>${days}</div>${txCard()}<button class="btn big" data-act="diary-done">Save and go to front page</button></div></section>`;
 }
 
@@ -2622,7 +2632,7 @@ function sessionHTML(){
     pul=`<div class="card" style="margin-bottom:12px"><div class="row"><h2>Mood Check</h2><span class="muted" style="font-size:14px">${fmtDay(p.t)}</span></div>
     ${row('Interest and mood, past 24 hours',q.phq,am)}${row('Worry, past 24 hours',q.gad,aa)}${safe}
     ${p.good?`<p style="margin:10px 0 0"><span class="muted">Went well:</span> ${esc(p.good)}</p>`:''}${p.talk?`<p style="margin:6px 0 0"><span class="muted">Wants to discuss:</span> ${esc(p.talk)}</p>`:''}${p.gen?`<p style="margin:6px 0 0"><span class="muted">In general:</span> ${esc(p.gen)}</p>`:''}
-    <p class="muted" style="margin:10px 0 0;font-size:13px">Daily self-reported mood check (4 questions about the past 24 hours). It shows trends and is not a screener score. Item 9 is asked once a week; any score above 0 opens the ASQ suicide risk screen and shows the client the safety buttons.</p></div>`}
+    <p class="muted" style="margin:10px 0 0;font-size:13px">Daily self-reported mood check (4 questions about the past 24 hours). It shows trends and is not a screener score. On full PHQ-9 and GAD-7 days (every 2 weeks) the 4 quick items are not asked again; they are taken from PHQ-9 items 1 and 2 and GAD-7 items 1 and 2 (2-week time frame). Item 9 is asked once a week; any score above 0 opens the ASQ suicide risk screen and shows the client the safety buttons.</p></div>`}
   pul=measuresCard()+pul;{const ab=asqBanner();if(ab)banner=ab+banner}{const sb=safeCard();if(sb)banner=sb+banner}
   const fl=flagItems(list);
   const fbanner=fl.length?`<div class="flag" role="alert"><b>Safety flags from check-ins</b><ul>${fl.map(f=>`<li>${fmtDay(f.t)} · ${f.door}${f.sample?' (example)':''}: ${esc(f.f.map(x=>FL[x]).join('; '))}</li>`).join('')}</ul>${fl.some(f=>f.f.includes('children'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">Children flag: review your mandated-reporter obligations.</p>':''}${fl.some(f=>f.f.some(x=>x==='afraid'||x==='violence'||x==='hurt'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">The client was stopped and shown resources. Follow your safety protocol and do not rely on the app alone.</p>':''}${fl.some(f=>f.f.includes('harm'))?'<p class="muted" style="margin:8px 0 0;font-size:13px">Thoughts of hurting self or others: answered yes at a very high check-in, or tapped the Hurt myself urge. Follow your safety protocol and consult your supervisor.</p>':''}</div>`:'';
@@ -3034,7 +3044,7 @@ function makePDF(){
    if(CLL.length){const by={};CLL.forEach(c=>{const n=SK[c.k]?SK[c.k].t:c.k;by[n]=(by[n]||0)+1});P.para('Most used: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+' ('+x[1]+')').join(', ')+'.',9.5,false,GRAY,{gap:4});
      tbl(['When','Exercise'],[0,150],CLL.slice(0,30).map(c=>{const d=new Date(c.t);return [fd(c.t)+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),SK[c.k]?SK[c.k].t:c.k]}))}}
   P.h('About this report');
-  P.para('This report was made on your device from the entries you chose to make. Nothing was sent to anyone. Trends are simple comparisons of your own numbers and can be affected by how often you check in. Distress ratings run from 0 (calm) to 10 (most distress). The daily quick check uses the four PHQ-4 items asked about the past 24 hours (the published form asks about 2 weeks), so it shows trends rather than a validated score. The PHQ-9 and GAD-7 use the published wording and 2-week time frame (Kroenke, Spitzer and Williams; public domain). The ASQ is the Ask Suicide-Screening Questions from the National Institute of Mental Health (public domain). All are screeners, not diagnoses.',9,false,GRAY,{gap:4});
+  P.para('This report was made on your device from the entries you chose to make. Nothing was sent to anyone. Trends are simple comparisons of your own numbers and can be affected by how often you check in. Distress ratings run from 0 (calm) to 10 (most distress). The daily quick check uses the four PHQ-4 items asked about the past 24 hours (the published form asks about 2 weeks); on full PHQ-9 and GAD-7 days the four items come from those questionnaires (2-week frame) instead of being asked twice, so it shows trends rather than a validated score. The PHQ-9 and GAD-7 use the published wording and 2-week time frame (Kroenke, Spitzer and Williams; public domain). The ASQ is the Ask Suicide-Screening Questions from the National Institute of Mental Health (public domain). All are screeners, not diagnoses.',9,false,GRAY,{gap:4});
   P.para('Created by Rick Williams, MA, AMFT'+(TX.reg?', CA registration #'+TX.reg:'')+(TX.sup?'. Working under the supervision of '+TX.sup:'')+(TX.clinic?', '+TX.clinic:'')+'. Want to talk to a therapist? California residents may text or call '+TX.show+' for an appointment or consultation (not for emergencies).',9,false,GRAY);
   return P.build([LEGAL_SHORT+' If you are in crisis, call or text 988 or call 911.','My Pocket Therapy Companion  |  Rick Williams, Registered Associate MFT, AMFT #164638  |  Supervised by Anthony Shields, LMFT #92419']);
 }
@@ -3583,7 +3593,7 @@ function finalize(){
     S.safes=(S.safes||[]).concat(o);flow.safeId=o.id;
   }else{
     const o={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id};flow.steps.forEach(x=>{if(d[x.k]!==undefined)o[x.k]=typeof d[x.k]==='string'?d[x.k].trim():d[x.k]});
-    o.mc=1;if((d.gen||'').trim())o.gen=d.gen.trim();{const a=phq9Of(o),b=gad7Of(o);if(a!=null)o.phq9=a;if(b!=null)o.gad7=b;const r=asqRes(o);if(r)o.asqR=r}if(o.bringq){o.bring=o.bringq==='yes';o.asked=true}S.pulses=S.pulses.filter(x=>!x.sample).concat(o);flow.pulseId=o.id;
+    o.mc=1;if(o.p1==null&&o.fp1!=null){o.p1=o.fp1;o.p2=o.fp2;o.g1=o.fg1;o.g2=o.fg2;o.q4f=1}if((d.gen||'').trim())o.gen=d.gen.trim();{const a=phq9Of(o),b=gad7Of(o);if(a!=null)o.phq9=a;if(b!=null)o.gad7=b;const r=asqRes(o);if(r)o.asqR=r}if(o.bringq){o.bring=o.bringq==='yes';o.asked=true}S.pulses=S.pulses.filter(x=>!x.sample).concat(o);flow.pulseId=o.id;
   }
   persist();
 }
