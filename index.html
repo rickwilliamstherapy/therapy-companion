@@ -867,6 +867,17 @@ html[data-pal="aurora"] textarea:focus,html[data-pal="aurora"] .ta:focus,html[da
 html[data-pal="aurora"] .micbtn{background:#6A3FC8!important;color:#fff!important;box-shadow:0 2px 8px rgba(60,30,140,.3)}html[data-pal="aurora"] .micbtn svg{stroke:#fff!important;color:#fff}
 .chips:has(.chip:nth-child(14)){gap:6px!important;margin-bottom:8px!important}.chips:has(.chip:nth-child(14)) .chip{min-height:38px!important;padding:4px 13px!important;font-size:15.5px!important}
 textarea.ta{field-sizing:content;min-height:4.5em;max-height:60vh}
+.refl h1,.refl .sub,.refl .eyebrow,.refl .card,.refl .card p,.refl>p,.refl .muted{text-align:center!important}
+.refl .card p{margin-left:auto;margin-right:auto}
+.refl .cw li{flex-direction:column!important;align-items:center!important;text-align:center!important;gap:6px!important}
+.refl .cw li span{text-align:center!important}
+.refl .cw li i{margin:0 auto!important}
+.refl .nbadge{flex-direction:column!important;align-items:center!important;text-align:center!important}
+.refl .nbadge>div{text-align:center!important;align-items:center}
+.refl .nbadge b,.refl .nbadge span{display:block;text-align:center!important}
+.refl .chips{justify-content:center!important}
+.refl .stack{align-items:stretch}
+.refl textarea{text-align:left!important}
 </style>
 
 <div id="splash" role="presentation" aria-hidden="true"><div class="scn" aria-hidden="true"><div class="sky"></div><div class="sun"></div><div class="rays"></div>
@@ -969,7 +980,7 @@ const SXC={'Panic-type':['Racing heart','Short of breath','Shaky or dizzy','Pani
 const URGEC={'withdrawing':['Pull away','Hide or sleep','Hide, sleep or scroll','Run or leave','Give up','Pull away or leave'],'lashing out':['Lash out','Hit or break something','Lash out or break things'],'physical release':['Work out or run','Move my body'],'reaching out':['Reach out'],'fixing or pleasing':['Fix it fast','Check my phone','Please or give in','Overthink or plan','Fix it or overthink'],'protesting':['Defend or prove my point','Check or chase','Defend myself'],'numbing out':['Numb out','Eat or spend','Scroll, eat or spend'],'pausing':['Pause or breathe','Pause'],'freezing':['Freeze','Freeze or numb out'],'self-criticism':['Criticize myself'],'drinking or using':['Drink or use','Eat, drink or use'],'crying':['Cry']};
 function urgeGroups(list){const m={};list.forEach(e=>{const s=arr(e.urgeA||e.urge);Object.entries(URGEC).forEach(([c,a])=>{if(s.some(x=>a.includes(x)))m[c]=(m[c]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 function sxClusters(list){const m={};list.forEach(e=>{const s=arr(e.sxA||e.sx);Object.entries(SXC).forEach(([c,a])=>{if(s.some(x=>a.includes(x)))m[c]=(m[c]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-const URGE=['Reach out','Cry','Defend myself','Check or chase','Lash out','Give up','Pull away or leave','Criticize myself','Freeze or numb out','Please or give in','Fix it or overthink','Move my body','Hide, sleep or scroll','Eat, drink or use','Not sure'];
+const URGE=['Reach out','Cry','Defend myself','Check or chase','Lash out','Give up','Pull away or leave','Criticize myself','Freeze or numb out','Please or give in','Fix it or overthink','Move my body','Hide, sleep or scroll','Eat, drink or use','Hurt myself','Not sure'];
 const normU=u=>({'Hide or sleep':'Pull away','Hide, sleep or scroll':'Pull away','Run or leave':'Pull away','Check my phone':'Fix it fast','Please or give in':'Fix it fast','Hit or break something':'Lash out','Eat, drink or use':'Drink or use','Pull away or leave':'Pull away','Lash out or break things':'Lash out','Freeze or numb out':'Freeze','Fix it or overthink':'Fix it fast'})[u]||u;
 const BIGU=['Pull away','Freeze','Lash out','Fix it fast','Criticize myself','Drink or use'];
 const NEED=['To be heard','To be understood','Reassurance','To feel safe','To feel I matter','Space','Comfort','Rest','Distraction','To cry','Respect','Help','Not sure'];
@@ -1095,17 +1106,17 @@ const P_REST=[PQ('p3','Trouble falling or staying asleep, or sleeping too much')
 const CUE={
  prot:{
   trig:[["They didn't respond","you didn't respond"],["They were on their phone or work","you were on your phone or work"],["They forgot or broke a promise","you forgot or broke a promise"],["They brushed off what I said","you brushed off what I said"],["They weren't there when I needed them","you weren't there when I needed you"],["They went quiet or left","you went quiet or left"],["Their tone got sharp","your tone got sharp"]],
-  flash:[["Invisible","invisible"],["Not Enough","not enough"],["Alone","alone"],["Attacked","attacked"],["Unimportant","unimportant"],["Trapped","trapped"],["Misunderstood","misunderstood"],["Defenseless","defenseless"]],
-  mean:[["I don't matter","I don't matter"],["I'm not enough","I'm not enough"],["I'm on my own","I'm on my own"],["I am broken","I am broken"],["It's all my fault","it's all my fault"],["I'm not safe","I'm not safe"],["I have no control","I have no control"],["They don't care","they don't care"]],
-  act:[["Lash out / Attack","lash out"],["Chase / Prove my point","chase after you and prove my point"],["Escape / Run away","escape and run away"],["Shut down / Go silent","shut down and go silent"],["Distract / Numb out","distract myself and numb out"],["Collapse / Give up","collapse and give up"],["Punish / Demand","punish you or demand something"],["Fix it / Appease","fix it and appease you"]],
-  underS:'On top it was anger or frustration. If that softens, what is underneath?'
+  flash:[["Alone","alone"],["Abandoned","abandoned"],["Rejected","rejected"],["Tossed aside","tossed aside"],["Invisible","invisible"],["Unheard","unheard"],["Misunderstood","misunderstood"],["Not Enough","not enough"],["Like a failure","like a failure"],["Judged","judged"],["Attacked","attacked"],["Taken for granted","taken for granted"],["Betrayed","betrayed"],["Unsafe","unsafe"],["Trapped","trapped"],["Helpless","helpless"],["Overwhelmed","overwhelmed"]],
+  mean:[["I don't matter","I don't matter"],["I'm not enough","I'm not enough"],["I'm on my own","I'm on my own"],["I am broken","I am broken"],["It's all my fault","it's all my fault"],["I'm not safe","I'm not safe"],["I have no control","I have no control"],["They don't care","maybe you don't care"]],
+  act:[["Lash out / Attack","lash out"],["Chase / Prove my point","chase after you and prove my point"],["Escape / Run away","escape and run away"],["Shut down / Go silent","shut down and go silent"],["Distract / Numb out","distract myself and numb out"],["Collapse / Give up","collapse and give up"],["Punish / Demand","push back hard and make demands"],["Fix it / Appease","fix it fast and smooth it over"]],
+  underS:'If there was anger or frustration on top, what was underneath it?'
  },
  recv:{
   trig:[["They criticized me","you criticized me"],["Their voice got louder","you raised your voice"],["They blamed me","you blamed me"],["They said I'm not doing enough","you said I'm not doing enough"],["I saw that look on their face","I saw that look on your face"],["They went cold","you went cold"],["Their tone got sharp","your tone got sharp"]],
-  flash:[["Invisible","invisible"],["Not Enough","not enough"],["Alone","alone"],["Attacked","attacked"],["Unimportant","unimportant"],["Trapped","trapped"],["Misunderstood","misunderstood"],["Defenseless","defenseless"]],
-  mean:[["I don't matter","I don't matter"],["I'm not enough","I'm not enough"],["I'm on my own","I'm on my own"],["I am broken","I am broken"],["It's all my fault","it's all my fault"],["I'm not safe","I'm not safe"],["I have no control","I have no control"],["They don't care","they don't care"]],
-  act:[["Lash out / Attack","lash out"],["Chase / Prove my point","chase after you and prove my point"],["Escape / Run away","escape and run away"],["Shut down / Go silent","shut down and go silent"],["Distract / Numb out","distract myself and numb out"],["Collapse / Give up","collapse and give up"],["Punish / Demand","punish you or demand something"],["Fix it / Appease","fix it and appease you"]],
-  underS:'On top it was defensiveness or shutting down. If that softens, what is underneath?'
+  flash:[["Alone","alone"],["Abandoned","abandoned"],["Rejected","rejected"],["Tossed aside","tossed aside"],["Invisible","invisible"],["Unheard","unheard"],["Misunderstood","misunderstood"],["Not Enough","not enough"],["Like a failure","like a failure"],["Judged","judged"],["Attacked","attacked"],["Taken for granted","taken for granted"],["Betrayed","betrayed"],["Unsafe","unsafe"],["Trapped","trapped"],["Helpless","helpless"],["Overwhelmed","overwhelmed"]],
+  mean:[["I don't matter","I don't matter"],["I'm not enough","I'm not enough"],["I'm on my own","I'm on my own"],["I am broken","I am broken"],["It's all my fault","it's all my fault"],["I'm not safe","I'm not safe"],["I have no control","I have no control"],["They don't care","maybe you don't care"]],
+  act:[["Lash out / Attack","lash out"],["Chase / Prove my point","chase after you and prove my point"],["Escape / Run away","escape and run away"],["Shut down / Go silent","shut down and go silent"],["Distract / Numb out","distract myself and numb out"],["Collapse / Give up","collapse and give up"],["Punish / Demand","push back hard and make demands"],["Fix it / Appease","fix it fast and smooth it over"]],
+  underS:'If there was defensiveness or shutting down on top, what was underneath it?'
  }
 };
 const WD=['Escape / Run away','Shut down / Go silent','Distract / Numb out','Collapse / Give up','Shut down','Go quiet','Leave the room','Leave the house','Say nothing and wait it out','Hide in my phone or work','Walk away','Go cold on them','Give the silent treatment','Bury myself in my phone or work'];
@@ -1117,7 +1128,7 @@ const phOf=(d,k,L)=>{const ps=arr(d[k]).map(l=>{const o=L.find(x=>x[0]===l);retu
 function buildListen(d){
   const U0=(d.what||'').trim().replace(/[.!?]+$/,''),U=U0?U0.charAt(0).toLowerCase()+U0.slice(1):'',F=phOf(d,'pfeel',PFEEL),q=[];
   q.push('I want to hear you. Tell me what is going on, and I will listen.');
-  q.push(U?'What I am hearing is that you are upset about '+U+'. Did I get that right?':'What I am hearing is... Did I get that right?');
+  q.push(F?'What I am hearing is that you feel '+F+' about what happened. Did I get that right?':'What I am hearing is that you are upset about (say it back in your own words). Did I get that right?');
   q.push(F?'That makes sense. If I were in your shoes, I could feel '+F+' too.':'That makes sense, given what you have been going through.');
   q.push(F?'I can imagine how '+F+' you feel, and I am sorry it has been that way.':'I can imagine how hard that is.');
   q.push('Is there more? I am listening.');
@@ -1145,23 +1156,25 @@ const hardStop=d=>(d.safety||[]).some(x=>x==='afraid'||x==='violence'||x==='hurt
 const softFlags=d=>(d.safety||[]).filter(x=>x==='substance'||x==='children');
 const lists=d=>{const c=CUE[d.side||'prot'];return {bsens:BSENS.map(x=>[x[0],x[1]]),trig:c.trig,flash:c.flash,mean:c.mean,act:c.act,under:UNDER,need:NEEDS}};
 const txt=(d,k)=>{const own=(d[k+'Own']||'').trim();return arr(d[k]).concat(own?[own]:[]).join(', ')};
-function ph(d,k){const own=(d[k+'Own']||'').trim(),L=lists(d)[k];const ps=arr(d[k]).map(l=>{const o=L.find(x=>x[0]===l);return o?o[1]:''}).filter(Boolean);if(own)ps.push(own);return andJoin(ps)}
+function ph(d,k,raw){const own=(d[k+'Own']||'').trim(),L=lists(d)[k];const ps=arr(d[k]).map(l=>{const o=L.find(x=>x[0]===l);return o?o[1]:''}).filter(Boolean);if(own)ps.push(own);return raw?ps:andJoin(ps)}
 const BSENS=[['Tight / Clenched','tight and clenched',['Chest','Jaw'],['Tight']],['Racing / Pounding','racing and pounding',['Heart racing'],['Pounding']],['Hot / Flushed','hot and flushed',['Face'],['Hot']],['Shaky / Trembling','shaky and trembling',['Hands'],['Shaky']],['Stomach Knots / Dropping','full of knots, like my stomach dropped',['Stomach'],['Knotted']],['Throat Tight / Choked Up','choked up, with a tight throat',['Throat'],['Tight']],['Heavy / Sinking','heavy and sinking',['Whole body'],['Heavy']],['Numb / Frozen','numb and frozen',['Numb or nowhere'],['Cold']],['Foggy / Blank','foggy and blank',['Head'],['Empty']]];
 const bsel=d=>arr(d.bsens).map(l=>BSENS.find(x=>x[0]===l)).filter(Boolean);
 const locs=d=>arr(d.bsens).length?[...new Set(bsel(d).flatMap(x=>x[2]))]:Array.isArray(d.bodyLoc)?d.bodyLoc:d.bodyLoc?[d.bodyLoc]:[];
 const quals=d=>arr(d.bsens).length?[...new Set(bsel(d).flatMap(x=>x[3]))]:Array.isArray(d.bodyQ)?d.bodyQ:d.bodyQ?[d.bodyQ]:[];
-function bodyPhrase(d){if(d.bsens||(d.bsensOwn||'').trim()){const ps=bsel(d).map(x=>x[1]),o=(d.bsensOwn||'').trim();if(o)ps.push(o);return ps.length?'At that moment my body felt '+andJoin(ps):''}const L=locs(d);if(!L.length)return '';if(L.length===1&&L[0]==='Numb or nowhere')return 'I went numb';const m={'Chest':'my chest','Stomach':'my stomach','Throat':'my throat','Head':'my head','Shoulders':'my shoulders','Hands':'my hands','Jaw':'my jaw','Face':'my face','Neck or back':'my neck or back','Arms':'my arms','Legs':'my legs','Heart racing':'my heartbeat','Whole body':'my whole body'};const q=quals(d);return 'I felt it in '+andJoin(L.filter(x=>x!=='Numb or nowhere').map(x=>m[x]||('my '+x.toLowerCase())))+(q.length?', '+andJoin(q.map(x=>x.toLowerCase())):'')}
+function bodyPhrase(d){if(d.bsens||(d.bsensOwn||'').trim()){const ps=bsel(d).map(x=>x[1]),o=(d.bsensOwn||'').trim();if(o)ps.push(o);return ps.length?'At that moment my body felt '+commaJoin(ps):''}const L=locs(d);if(!L.length)return '';if(L.length===1&&L[0]==='Numb or nowhere')return 'I went numb';const m={'Chest':'my chest','Stomach':'my stomach','Throat':'my throat','Head':'my head','Shoulders':'my shoulders','Hands':'my hands','Jaw':'my jaw','Face':'my face','Neck or back':'my neck or back','Arms':'my arms','Legs':'my legs','Heart racing':'my heartbeat','Whole body':'my whole body'};const q=quals(d);return 'I felt it in '+andJoin(L.filter(x=>x!=='Numb or nowhere').map(x=>m[x]||('my '+x.toLowerCase())))+(q.length?', '+andJoin(q.map(x=>x.toLowerCase())):'')}
 function bodyLabel(d){if(d.bsens||(d.bsensOwn||'').trim())return txt(d,'bsens');const L=locs(d);if(!L.length)return '';const q=quals(d);return L.join(' and ')+(q.length?', '+q.map(x=>x.toLowerCase()).join(' and '):'')}
+const commaJoin=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+', and '+a[a.length-1];
+const orJoin=a=>!Array.isArray(a)?a:a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+', or '+a[a.length-1];
 function buildScript(d){
   const T=ph(d,'trig'),F=ph(d,'flash'),M=ph(d,'mean'),A=ph(d,'act'),U=ph(d,'under'),N=ph(d,'need'),B=bodyPhrase(d),p=[];
   p.push(d.side==='recv'?'Can I tell you what happens inside me when we get into it? It is hard for me to say.':'Can we talk when you are ready? What I want to say is hard for me.');
   if(T)p.push('When '+T+', in that moment I felt '+(F||'shaken')+'.');
   if(B)p.push(B+'.');
   if(M)p.push('It made me think '+M+'.');
-  if(A)p.push('My strongest urge was to '+A+'.');
+  if(A)p.push('My strongest urge was to '+orJoin(ph(d,'act',1))+'.');
   if(U)p.push('But underneath, I was '+U+'.');
   if(N)p.push('What I need is '+N+'.');
-  p.push(d.side==='recv'?'I do want to hear what is upsetting you. Can you tell me, and I will listen?':'Can you be here with me on this?');
+  p.push(d.side==='recv'?'Thank you for hearing me. I want us to be okay.':'Can you be here with me on this?');
   return p.join(' ');
 }
 function stepValid(s,d){
@@ -1223,7 +1236,7 @@ function whyFor(d,T,key){
 }
 const LONG_M={"I can't handle this":"for support, and to know you are not carrying it alone","I'm failing":"to feel capable, and to be cared for even when it is hard","Something bad will happen":"to feel safe and able to breathe again","It's my fault":"to be understood, and to be forgiven","Nobody cares":"to matter to someone, and to feel cared for","It will never change":"for some hope, and some relief","I'm not enough":"to be accepted just as you are","I'm a burden":"to belong, and to be welcome as you are","I'm alone in this":"for connection, and for someone to be with you in it","I can't trust anyone":"to feel safe enough to lean on someone"};
 const LONG_F={'Tossed aside':"to know you are wanted and kept",'Like trash':"to be treated with care and worth","Like my opinion doesn't matter":"to know your voice counts",'Invisible':"to be seen and noticed",'Not Enough':"to be seen as enough",'Attacked':"to feel safe and respected",'Unimportant':"to know you matter",'Misunderstood':"to be understood",'Defenseless':"to feel safe and protected",'Alone':"to know someone is with you",'Not good enough':"to be seen as enough",'In danger':"to feel safe",'Out of control':"to feel steady again",'Overwhelmed':"to feel supported",'Rejected':"to feel accepted",'Trapped':"to feel free and safe",'Disappointed':"to feel hopeful again",'Powerless':"to feel that your voice matters",'Judged':"to be understood without judgment",'Abandoned':"to know you will not be left",'Unsafe':"to feel safe",'Unheard':"to know your voice counts",'Like a failure':"to know your effort counts and you are enough",'Taken for granted':"to feel appreciated and valued",'Betrayed':"to be able to trust again",'Helpless':"to feel that what you do makes a difference"};
-const URGE_S={'Give up':'give up','Reach out':'reach out to someone','Pull away':'pull away','Hide, sleep or scroll':'hide, sleep or scroll','Run or leave':'run or leave','Lash out':'lash out','Hit or break something':'let the energy out physically','Work out or run':'move your body','Freeze':'freeze','Fix it fast':'fix it fast','Please or give in':'please or give in','Criticize myself':'turn on yourself','Cry':'cry','Drink or use':'escape the feeling','Pause or breathe':'pause and breathe','Defend or prove my point':'defend yourself or prove your point','Check or chase':'check or chase for reassurance','Numb out':'numb out','Overthink or plan':'think your way out of it','Eat or spend':'soothe it with food or spending','Pause':'pause and breathe','Defend myself':'defend yourself','Lash out or break things':'let the anger out','Pull away or leave':'pull away or leave','Freeze or numb out':'freeze or numb out','Fix it or overthink':'fix it or think your way out','Hide or sleep':'hide or sleep','Scroll, eat or spend':'soothe it with scrolling, food or spending','Move my body':'move your body','Eat, drink or use':'escape the feeling with food, drink or something else'};
+const URGE_S={'Give up':'give up','Reach out':'reach out to someone','Pull away':'pull away','Hide, sleep or scroll':'hide, sleep or scroll','Run or leave':'run or leave','Lash out':'lash out','Hit or break something':'let the energy out physically','Work out or run':'move your body','Freeze':'freeze','Fix it fast':'fix it fast','Please or give in':'please or give in','Criticize myself':'turn on yourself','Cry':'cry','Drink or use':'escape the feeling','Pause or breathe':'pause and breathe','Defend or prove my point':'defend yourself or prove your point','Check or chase':'check or chase for reassurance','Numb out':'numb out','Overthink or plan':'think your way out of it','Eat or spend':'soothe it with food or spending','Pause':'pause and breathe','Defend myself':'defend yourself','Lash out or break things':'let the anger out','Pull away or leave':'pull away or leave','Freeze or numb out':'freeze or numb out','Fix it or overthink':'fix it or think your way out','Hide or sleep':'hide or sleep','Scroll, eat or spend':'soothe it with scrolling, food or spending','Move my body':'move your body','Eat, drink or use':'escape the feeling with food, drink or something else','Hurt myself':'hurt yourself'};
 const DIS_U=['Lash out / Attack','Escape / Run away','Collapse / Give up','Punish / Demand','Lash out','Hit or break something','Drink or use','Run or leave','Freeze'],DIS_M=["I'm not safe","I have no control","I am broken","I can't handle this","Something bad will happen","It will never change","I'm a burden","I can't trust anyone"],DIS_F=['In danger','Unsafe','Trapped','Overwhelmed','Powerless','Abandoned','Defenseless'];
 const distressed=d=>(d.level||0)>=5||arr(d.urge).some(x=>DIS_U.includes(x))||arr(d.mean).some(x=>DIS_M.includes(x))||arr(d.flash).some(x=>DIS_F.includes(x));
 const NSL=['Not sure','Something else'],isNS=x=>NSL.includes(x);
@@ -1352,8 +1365,8 @@ const PF={
 const UCAT={withdraw:['Pull away','Hide, sleep or scroll','Run or leave','Give up','Hide','Be alone','Pull away or leave','Hide or sleep'],lash:['Lash out','Yell','Hit or break something','Lash out or break things'],reach:['Reach out','Tell a grown-up','Hug someone'],fix:['Fix it fast','Please or give in'],think:['Overthink or plan','Fix it or overthink'],protest:['Defend or prove my point','Check or chase','Defend myself'],pause:['Pause or breathe','Pause'],freeze:['Freeze','Freeze or numb out'],self:['Criticize myself'],escape:['Drink or use','Eat, drink or use','Eat or spend','Numb out','Scroll, eat or spend'],cry:['Cry'],move:['Work out or run','Move my body','Run around','Play']};
 const urgeCat=u=>Object.keys(UCAT).find(k=>UCAT[k].includes(u))||null;
 const PU={
- A:{think:'Going over it again and again is a way of trying to stay in control of something painful. Your mind is working hard to protect you.',protest:'Defending yourself or chasing for reassurance is often a protest. Underneath, part of you may be asking, do you see me? Will you stay?',pause:'Wanting to pause is a wise move. A few slow breaths give you room to choose what comes next.',withdraw:'Pulling away is a common way we protect ourselves when we feel hurt or unsafe. It makes sense, and it can leave us feeling even more alone.',lash:'Lashing out is often a protest. Underneath, a part of you may be asking, do I matter? Are you there for me?',reach:'Reaching out is a healthy move. We settle best when someone is with us.',fix:'Wanting to fix it fast is a way of getting back to safety quickly.',freeze:'Freezing is your body protecting you when there seems to be no safe move.',self:'Turning on yourself is often an old way of trying to stay safe and stay connected.',escape:'Wanting to numb out is a way of getting relief from something heavy. You deserve comfort that does not cost you.',cry:'Tears are a natural signal that you need comfort.',move:'Wanting to move is your body letting off energy that has built up.'},
- T:{think:'Going over it again and again is your mind trying to stay in control.',protest:'Defending or chasing for reassurance is often a protest. Part of you may be asking, do you see me?',pause:'Wanting to pause gives you room to choose.',withdraw:'Pulling away makes sense when you feel hurt. It can also leave you feeling more alone.',lash:'Lashing out is often a protest. Underneath, part of you may be asking, do I matter to you?',reach:'Reaching out is a good instinct. People help us settle.',fix:'Wanting to fix it fast makes sense when the feeling is uncomfortable.',freeze:'Freezing is your body protecting you when it does not know what to do.',self:'Being hard on yourself is often an old way of trying to keep yourself safe.',escape:'Wanting to numb out is a way to get relief from something heavy. You deserve comfort that does not cost you.',cry:'Tears are a natural way of asking for comfort.',move:'Wanting to move makes sense. Your body is working through a lot of energy.'},
+ A:{think:'Going over it again and again is a way of trying to stay in control of something painful. Your mind is working hard to protect you.',protest:'Pushing to be understood, or reaching hard for reassurance, is often a protest. Underneath, part of you may be asking, do you see me? Will you stay?',pause:'Wanting to pause is a wise move. A few slow breaths give you room to choose what comes next.',withdraw:'Pulling away is a common way we protect ourselves when we feel hurt or unsafe. It makes sense, and it can leave us feeling even more alone.',lash:'Lashing out is often a protest. Underneath, a part of you may be asking, do I matter? Are you there for me?',reach:'Reaching out is a healthy move. We settle best when someone is with us.',fix:'Wanting to fix it fast is a way of getting back to safety quickly.',freeze:'Freezing is your body protecting you when there seems to be no safe move.',self:'Turning on yourself is often an old way of trying to stay safe and stay connected.',escape:'Wanting to numb out is a way of getting relief from something heavy. You deserve comfort that does not cost you.',cry:'Tears are a natural signal that you need comfort.',move:'Wanting to move is your body letting off energy that has built up.'},
+ T:{think:'Going over it again and again is your mind trying to stay in control.',protest:'Pushing to be understood, or reaching for reassurance, is often a protest. Part of you may be asking, do you see me?',pause:'Wanting to pause gives you room to choose.',withdraw:'Pulling away makes sense when you feel hurt. It can also leave you feeling more alone.',lash:'Lashing out is often a protest. Underneath, part of you may be asking, do I matter to you?',reach:'Reaching out is a good instinct. People help us settle.',fix:'Wanting to fix it fast makes sense when the feeling is uncomfortable.',freeze:'Freezing is your body protecting you when it does not know what to do.',self:'Being hard on yourself is often an old way of trying to keep yourself safe.',escape:'Wanting to numb out is a way to get relief from something heavy. You deserve comfort that does not cost you.',cry:'Tears are a natural way of asking for comfort.',move:'Wanting to move makes sense. Your body is working through a lot of energy.'},
  K:{withdraw:'Wanting to hide or have space is okay. Your brain is trying to protect you.',lash:'Wanting to yell or hit shows the feeling is really big. It is okay to have the feeling. Moving your body or telling a grown-up can help.',reach:'Wanting to tell someone or get a hug is a smart idea.',cry:'Crying is a normal way to let a feeling out.',move:'Moving your body is a great way to use up big energy.'}};
 function lensParas(d){
   const t=LT(),f=(d.feel||[]).filter(x=>x!=='Not sure'),neg=f.filter(x=>!POSF.includes(famOf(x))),fe=neg[0]||f[0];
@@ -1378,14 +1391,14 @@ const famOf=f=>(FEELG.find(g=>g[1].includes(f))||[])[0];
 const LOCW={'Heart racing':'heart','Neck or back':'neck and back','Whole body':'whole body'};
 const SV={Tight:'That tightness in your L is your body bracing.',Heavy:'That heaviness in your L shows how much you are carrying.',Hot:'The heat in your L is your body getting ready to respond.',Cold:'Feeling cold in your L can happen when your body pulls inward to protect you.',Buzzing:'That buzzing in your L is extra energy moving through you.',Hollow:'That hollow feeling in your L often comes with loss, or missing something.',Pressure:'The pressure in your L shows how much has been building up.',Knotted:'That knot in your L is your body holding on tight.',Fluttery:'That fluttery feeling in your L is your nervous system on alert.',Sharp:'A sharp feeling in your L can mean something really hit hard.',Tingly:'That tingling in your L is your nervous system stirring.',Numb:'The numbness in your L can be your system turning the volume down when it is too much.'};
 const MV={"I can't handle this":"Feeling like you can't handle it is frightening.","I'm failing":'Feeling like you are failing is painful, especially when you care this much.','Something bad will happen':'That sense that something bad is coming is exhausting to carry.',"It's my fault":'Blaming yourself is heavy. It often comes from caring about the people involved.','Nobody cares':'Feeling like nobody cares is one of the loneliest places to be.','It will never change':'When it feels like it will never change, it is hard to keep going.',"I'm not enough":'Feeling not enough cuts deep, and many people carry it quietly.',"I'm a burden":'Feeling like a burden is very painful. You deserve care, not just tolerance.',"I'm alone in this":'Feeling alone in it makes everything harder.',"I can't trust anyone":'When trust has been broken, it makes sense to feel guarded.'};
-const UV={'Give up':'Wanting to give up often means you have been carrying this for a long time. It makes sense to feel worn down.','Reach out':'Wanting to reach out shows you know you need connection. That is a healthy pull.','Pull away':'Wanting to pull away makes sense when being close feels risky.','Hide, sleep or scroll':'Wanting to hide or escape for a while is a very human way to cope with too much.','Run or leave':'Wanting to run is your body trying to get you to safety.','Lash out':'Wanting to lash out shows how much this hurt.','Hit or break something':'Wanting to hit something shows how much energy has built up inside you.','Work out or run':'Wanting to move is your body trying to burn off what it is holding.','Freeze':'Freezing is your body protecting you when it is too much.','Fix it fast':'Wanting to fix it fast shows how hard this is to sit with.','Please or give in':'Wanting to please or give in is often a way to keep the peace and stay close.','Criticize myself':'Turning on yourself is often an old way of trying to stay in control. It hurts.','Cry':'Wanting to cry makes sense. Tears are one way the body lets go.','Drink or use':'Wanting to escape the feeling makes sense when it is this big.','Pause or breathe':'Wanting to pause and breathe is a wise pull. It gives you room to choose.','Defend or prove my point':'Wanting to defend yourself or prove your point often means you badly want to be understood.','Check or chase':'Wanting to check or chase usually means part of you is scared of losing connection and wants reassurance.','Numb out':'Wanting to feel nothing for a while is a way of protecting yourself from too much at once.','Overthink or plan':'Wanting to think it through over and over is a way of trying to stay in control of something painful.','Eat or spend':'Wanting to soothe it with food or spending makes sense. It is a fast way to feel a little better.','Pause':'Wanting to pause and breathe is a wise pull. It gives you room to choose.','Defend myself':'Wanting to defend yourself often means you badly want to be understood.','Lash out or break things':'Wanting to lash out or break something shows how much this hurt and how much energy has built up.','Pull away or leave':'Wanting to pull away or leave makes sense when being close feels risky. Your body is trying to get you to safety.','Freeze or numb out':'Freezing or going numb is your body protecting you when it is too much at once.','Fix it or overthink':'Wanting to fix it or think it through over and over is a way of trying to get back in control of something painful.','Hide or sleep':'Wanting to hide or sleep for a while is a very human way to cope with too much.','Scroll, eat or spend':'Wanting to soothe it with scrolling, food or spending makes sense. It is a fast way to feel a little better.','Move my body':'Wanting to move is your body trying to burn off what it is holding.','Eat, drink or use':'Wanting to escape the feeling with food, a drink or something else makes sense when it is this big.'};
+const UV={'Give up':'Wanting to give up often means you have been carrying this for a long time. It makes sense to feel worn down.','Reach out':'Wanting to reach out shows you know you need connection. That is a healthy pull.','Pull away':'Wanting to pull away makes sense when being close feels risky.','Hide, sleep or scroll':'Wanting to hide or escape for a while is a very human way to cope with too much.','Run or leave':'Wanting to run is your body trying to get you to safety.','Lash out':'Wanting to lash out shows how much this hurt.','Hit or break something':'Wanting to hit something shows how much energy has built up inside you.','Work out or run':'Wanting to move is your body trying to burn off what it is holding.','Freeze':'Freezing is your body protecting you when it is too much.','Fix it fast':'Wanting to fix it fast shows how hard this is to sit with.','Please or give in':'Wanting to please or give in is often a way to keep the peace and stay close.','Criticize myself':'Turning on yourself is often an old way of trying to stay in control. It hurts.','Cry':'Wanting to cry makes sense. Tears are one way the body lets go.','Drink or use':'Wanting to escape the feeling makes sense when it is this big.','Pause or breathe':'Wanting to pause and breathe is a wise pull. It gives you room to choose.','Defend or prove my point':'Wanting to defend yourself or prove your point often means you badly want to be understood.','Check or chase':'Wanting to check or chase usually means part of you is scared of losing connection and wants reassurance.','Numb out':'Wanting to feel nothing for a while is a way of protecting yourself from too much at once.','Overthink or plan':'Wanting to think it through over and over is a way of trying to stay in control of something painful.','Eat or spend':'Wanting to soothe it with food or spending makes sense. It is a fast way to feel a little better.','Pause':'Wanting to pause and breathe is a wise pull. It gives you room to choose.','Defend myself':'Wanting to defend yourself often means you badly want to be understood.','Lash out or break things':'Wanting to lash out or break something shows how much this hurt and how much energy has built up.','Pull away or leave':'Wanting to pull away or leave makes sense when being close feels risky. Your body is trying to get you to safety.','Freeze or numb out':'Freezing or going numb is your body protecting you when it is too much at once.','Fix it or overthink':'Wanting to fix it or think it through over and over is a way of trying to get back in control of something painful.','Hide or sleep':'Wanting to hide or sleep for a while is a very human way to cope with too much.','Scroll, eat or spend':'Wanting to soothe it with scrolling, food or spending makes sense. It is a fast way to feel a little better.','Move my body':'Wanting to move is your body trying to burn off what it is holding.','Eat, drink or use':'Wanting to escape the feeling with food, a drink or something else makes sense when it is this big.','Hurt myself':'An urge to hurt yourself shows how much pain you are in. You deserve real support with it right now. You can call or text 988 any time.'};
 const SYV={"That's not fair":'That part of you that says it is not fair is standing up for you. It deserves to be heard.',"I've had enough":'That part of you that has had enough is telling you something important.','I need space':'That part of you that needs space is trying to protect you.','Listen to me':'That part of you that wants to be listened to deserves to be heard.','I matter':'That part of you that knows you matter is right.','Stop':'That part of you that says stop is guarding a boundary. It deserves respect.','I need to feel safe':'That part of you that needs to feel safe deserves gentleness.',"Don't leave":'That part of you that fears being left needs reassurance and closeness.','I miss what I had':'That part of you that misses something precious deserves comfort.','I need comfort':'That part of you that needs comfort is not too much. We all need it.',"I'm tired":'That tired part of you is worth listening to.',"I'm not enough":'That part of you that feels not enough deserves kindness, not criticism.',"Don't look at me":'That part of you that wants to hide needs gentleness, not judgment.','I need to be accepted':'That part of you that longs to be accepted is deeply human.',"I'm exhausted":'That exhausted part of you deserves rest.',"It's too much":'That part of you that says it is too much is asking you to slow down.',"I'm scared":'That scared part of you deserves gentleness.','I need rest':'That part of you that needs rest is worth listening to.',"Something's wrong":'That part that senses something is wrong is trying to protect you.','I need someone':'That part of you that needs someone is not too much. We all need each other.',"I'm hurt":'That hurt part of you deserves care.','I need to be heard':'That part of you deserves to be heard.','I need to stay on guard':'That part of you that stays on guard is working hard to protect you. It may be able to rest a little once it knows you are safe right now.','Something bad will happen':'That part of you that expects something bad is trying to get you ready. It is looking out for you.','We have to fix this now':'That part of you that wants to fix it right now cares a lot. It may ease once it feels heard.','I feel alone':'That part of you that feels alone deserves company and care.','Something is wrong with me':'That part of you that feels something is wrong with you deserves kindness. Feeling this way does not make it true.',"I'm shutting down":'That part of you that shuts down is protecting you from feeling too much at once. It makes sense.','Make this stop':'That part of you that wants it to stop is trying to spare you pain. If the urge ever feels unsafe, call or text 988.','I need to get out of here':'That part of you that wants to get out is trying to keep you safe. Moving your body or stepping outside can help it settle.',"I'm trying to keep you safe":'That protective part of you has been working hard. You can thank it for trying.',"I'm carrying too much":'That part of you that carries so much deserves a break and some help.',"I'm trying to tell you something":'That part of you is trying to get your attention. Noticing it, with curiosity, is a good start.'};
 const VOPEN=['It makes sense that you felt this way.','Of course this hit you the way it did.','What you felt makes sense.','Anyone in your shoes could feel this way.'];
 const VTHANK=['We are wired to need each other. Needing comfort is not weakness. It is how we are made.','You do not have to carry this alone. Reaching for someone safe is a strength, not a flaw.','Your longing for closeness and safety makes sense. It is part of being human.','Being gentle with this hurt, and letting someone in, is how we heal.'];
 const VTHANK2=['Thank you for slowing down and staying with this. That takes courage.','Thank you for being so honest with yourself. That is not easy.','Thank you for turning toward your feelings instead of away. That takes courage.'];
 const posOnly=d=>{const f=d.feel||[];return f.length>0&&f.every(x=>POSF.includes(famOf(x)))&&!arr(d.mean).length&&!arr(d.flash).some(x=>DIS_F.includes(x))};
 function validateStory(d){
-  const {fl,mn,sy,ur,fam,bl}=storyBits(d),P=[],f=[...new Set(d.feel||[])],seed=String(flow&&flow.t||Date.now()).split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),pick=(L,o)=>L[(seed+(o||0))%L.length];
+  const {fl,mn,sy,ur,fam,bl}=storyBits(d),P=[],f=[...new Set(d.feel||[])],seed=String(d.t||(flow&&flow.t)||Date.now()).split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),pick=(L,o)=>L[(seed+(o||0))%L.length];
   const loc=bl.length?(LOCW[bl[0]]||bodyWord(bl[0])):'body',sn=arr(d.sens)[0];
   if(posOnly(d)){
     P.push(f.slice(0,2).map(x=>FV[x]).filter(Boolean).join(' ')||'This is worth noticing.');
@@ -1401,7 +1414,7 @@ function validateStory(d){
   P.push(a);
   const L=lensParas(d);if(L.length)P.push(L.join(' '));
   let b='';
-  if(sn&&SV[sn])b=SV[sn].replace('L',loc);else if(bl.length)b='Your '+loc+(/ and /.test(loc)?' were':' was')+' holding it. Your body often knows before your mind does.';
+  if(sn&&SV[sn])b=SV[sn].replace('L',loc);else if(bl.length&&/\//.test(bl[0]))b='That '+bl[0].toLowerCase().replace(/\s*\/\s*/g,' and ')+' feeling was your body holding it. Your body often knows before your mind does.';else if(bl.length)b='Your '+loc+(/ and /.test(loc)?' were':' was')+' holding it. Your body often knows before your mind does.';
   if(sy)b+=(b?' ':'')+(SYV[sy]||'That part of you deserves to be heard.');
   if(b)P.push(b);
   let c='';
@@ -1468,7 +1481,7 @@ function checkinSteps0(d){
   const Q=(k,t,s,o,max,cmp)=>({k,type:'multi',max,skip:1,cmp:cmp?1:0,t,s,o});
   const TRIGQ={k:'notes',type:'notes',one:1,skip:1,t:'What happened?',s:'Tell it in your own words. A line or two is plenty.',l1:'',ph1:"Describe what's going on..."};
   const AREAQ=Q('area',T>=3?'What is it about?':'What area of life is it about?',T>=3?'Tap up to 5, or skip.':'Tap up to 5.',AREA,5);
-  const FAMQ=Q('fam','What is the main feeling?','Start with the closest one. Naming it helps.',FEELG.map(g=>g[0]),1);
+  const FAMQ=Q('fam','What is the main feeling?','Pick the closest one or two. Naming it helps.',FEELG.map(g=>g[0]),2);
   const FEELQ={k:'feel',type:'multi',max:5,skip:1,groups:FG,t:'Which fit best?',s:'Tap up to 5. Start with the strongest.',o:FEEL};
   st.push(TRIGQ,AREAQ,FAMQ,FEELQ,LVL);
   if(d.level==null)return st;
@@ -1495,21 +1508,18 @@ function checkinSteps0(d){
     last=d.r1;
   };
   if(T>=3){
-    st.push({k:'state',type:'opt',t:'What is it like right now?',s:'Tap the closest one.',o:STATES},BODYQ,SENSQ);
-    st.push({k:'inv1',type:'inv',key:P[0],t:'This is a lot right now.',s:'Want help bringing it down first?'});
     const did=d.inv1==='yes';
     if(did)reg();
-    if(did&&!(d.optSteps||[]).includes('sk1')){
+    if(did&&!(d.optSteps||[]).includes('sk1')&&d.r1!=null&&d.r1>=7){
       st.push({k:'path',type:'opt',t:'What would you like to do now?',s:(d.r1!=null&&d.r1>5)?'It is still high. Saving it for session is a good choice.':'Your call. Both count.',o:PUB()?[['Process it now','process','Walk through what happened, step by step. About 3 minutes.'],['Finish for now','session','You still get your eXP.']]:[['Process it now','process','Walk through what happened, step by step. About 3 minutes.'],['Save it for session','session','Your therapist will see it. You still get your eXP.']]});
       if(d.path!=='process')return st;
     }
-    if((d.optSteps||[]).includes('sk1')){bringQ();return st}
+    st.push({k:'state',type:'opt',t:'What is it like right now?',s:'Tap the closest one.',o:STATES},BODYQ,SENSQ);
     st.push(PERCQ);
-    if(!did)st.push(FOCUSQ);
     st.push(SAYSQ,MEANQ,URGEQ);shQ();
     valQ();return st;
   }
-  st.push(PERCQ,BODYQ,SENSQ,FOCUSQ,SAYSQ,MEANQ,URGEQ);shQ();
+  st.push(PERCQ,BODYQ,SENSQ,SAYSQ,MEANQ,URGEQ);shQ();
   valQ();return st;
 }
 function skillFor(d,round){
@@ -1544,15 +1554,10 @@ function relSteps0(d){
    {k:'tell',type:'tell',lbl:'Trigger / Event',max:2,t:sd==='recv'?'What do you think they are upset about?':'Tell me what is going on',s:sd==='recv'?'Your best guess, in your own words. A line is plenty.':'Say it however it comes out. A line or two is plenty.',l1:sd==='recv'?'What they are upset about':'What happened between you?',ph1:T.ph1,o:C.trig},
    {k:'flash',type:'cue',lbl:'Perception',max:5,t:'Your first flash',s:'Right before the reaction, my very first feeling was...',o:C.flash},
    {k:'bsens',type:'cue',lbl:'Body Sensation',max:5,t:'Your body',s:'At that exact moment, my body felt...',o:BSENS.map(x=>[x[0],x[1]])},
-   {k:'curi',type:'skill',key:'Curious',full:true,t:'Get curious',s:'About one minute. Your body is giving you information.',why:'Why this matters: your body reacts before your thoughts catch up, so it often knows what hit you first. Studies suggest that noticing a sensation with curiosity, instead of fighting it, helps it settle and gives your thinking brain time to catch up. Treat it like a detective: what is it telling you?'},
    {k:'level',type:'scale',t:'How upsetting is this right now?',s:'0 is calm. 10 is the most upset you can imagine.'});
-  if(d.level>4){
-    const P=relPlan(d);
-    st.push({k:'sk1',type:'skill',key:P[0],full:true,t:SK[P[0]].t,s:'Thank you for telling me. This is above 4, so let us settle your body before we go further.',why:whyRel(d,P[0])},{k:'r1',type:'scale',t:'How strong is it now?',s:'We start the conversation work at 4 or below.'});
-    if(d.r1>4){
-      st.push({k:'sk2',type:'skill',key:P[1],full:true,t:'One more round',s:'Still above 4. Let us try a different skill.',why:whyRel(d,P[1])},{k:'r2',type:'scale',t:'How strong is it now?',s:'We start the conversation work at 4 or below.'});
-      if(d.r2>4)return st;
-    }
+  const RPx=relPlan(d);
+  if(d.inv1==='yes'){
+    st.push({k:'sk1',type:'skill',key:RPx[0],full:true,t:SK[RPx[0]].t,s:'Take a minute to settle. Then we keep going.',why:whyRel(d,RPx[0])},{k:'r1',type:'scale',t:'How strong is it now?',s:'Just notice where you are. Then we keep going.'});
   }
   st.push(
    {k:'mean',type:'cue',lbl:'Meaning Making',skip:1,max:5,t:'What did it mean?',s:'Deep down, it made me believe...',o:C.mean},
@@ -1561,10 +1566,18 @@ function relSteps0(d){
    {k:'under',type:'cue',skip:1,t:'Underneath that',s:C.underS,o:UNDER,pre:'<p class="eyebrow" style="margin-bottom:8px">What happened inside you</p>'+asmCard(d)+'<div style="height:16px"></div>'},
    {k:'need',type:'cue',skip:1,t:'What did you need?',s:'What you needed from them in that moment.',o:NEEDS},
    {k:'note',type:'text',skip:1,t:'Anything else to get out?',s:'Write it however it comes out. This is your space.'});
+  if(!KID6())st.push({k:'brain',type:'brain',helpsOnly:1,t:'Suggested For You',s:'A few things that may help with this.'});
+  const cur=d.r1!=null?d.r1:d.level;
   if(canEnact(d)){
-    st.push({k:'coach',type:'opt',t:'Want me to coach you?',s:'I can help you say it, or listen well, with a script. Totally optional.',o:[['Yes, coach me','yes'],['No, I just needed to get it out','no']]});
+    if(cur!=null&&cur>4){
+      st.push({k:'coach',type:'opt',t:'Want me to coach you for the talk?',s:'You are at '+cur+' right now. Hard talks go better at 4 or below, so we would calm your body first. Totally optional.',o:[['Calm down first, then coach me','calm'],['No, I just needed to get it out','no']]});
+      if(d.coach==='calm'){
+        st.push({k:'sk2',type:'skill',key:RPx[1]||RPx[0],full:true,t:SK[RPx[1]||RPx[0]].t,s:'Let us settle your body before the talk.',why:whyRel(d,RPx[1]||RPx[0])},{k:'r2',type:'scale',t:'How strong is it now?',s:'We start the conversation coaching at 4 or below.'});
+        if(d.r2!=null&&d.r2<=4)d.coachOk=1;else delete d.coachOk;
+      }
+    }else{st.push({k:'coach',type:'opt',t:'Want me to coach you?',s:'I can help you say it, or listen well, with a script. Totally optional.',o:[['Yes, coach me','yes'],['No, I just needed to get it out','no']]});delete d.coachOk}
   }
-  if(canEnact(d)&&d.coach==='yes'){
+  if(canEnact(d)&&(d.coach==='yes'||(d.coach==='calm'&&d.coachOk))){
     st.push({k:'are',type:'are',t:'Before you talk, check A.R.E.',s:'Can I be there for them right now?'});
     if(['are_a','are_r','are_e'].some(k=>d[k]==='n'))st.push({k:'rcalm',type:'skill',key:'Reset',full:false,skip:1,t:'Slow down first',s:'A longer breath out helps you listen and stay.'});
     if(d.side==='recv')st.push({k:'lcard',type:'card',t:'Your job first: listen',s:'When someone is upset with you, feeling heard is what settles them. Validation is the name of the game.',btn:'Got it',html:LCARD},
@@ -1610,6 +1623,7 @@ const CH=()=>callBtn('Childhelp National Child Abuse Hotline','1-800-422-4453','
 const SA=()=>callBtn('SAMHSA National Helpline, free and open 24/7','1-800-662-4357','+18006624357');
 function safetyButtons(){return `<div class="sg"><a class="sbtn" href="tel:988" target="_blank" rel="noopener"><b>988</b><span>Call or text · Crisis Lifeline</span></a><a class="sbtn" href="tel:911" target="_blank" rel="noopener"><b>911</b><span>Emergency</span></a></div><a class="sbtn er" href="https://www.google.com/maps/search/emergency+room+near+me" target="_blank" rel="noopener"><b>Nearest emergency room</b><span>Opens a map</span></a><p class="muted" style="margin:0;font-size:13px">If a button does nothing, dial the number on your phone. Outside the US, call your local emergency number.</p>`}
 function moreHelp(){return `<div class="hl"><b>Other help</b><p>Domestic violence: <a target="_blank" rel="noopener" href="tel:+18007997233">1-800-799-7233</a><br><a target="_blank" rel="noopener" href="sms:88788?&body=START">Text START to 88788</a></p><p>Child abuse: <a target="_blank" rel="noopener" href="tel:+18004224453">1-800-422-4453</a></p><p>Drug or alcohol help: <a target="_blank" rel="noopener" href="tel:+18006624357">1-800-662-4357</a></p></div>`}
+function h988(){return `<div class="safety" role="region" aria-label="Help with the urge to hurt yourself" id="h988"><h2>Reach 988 Right Now</h2><p style="margin:0 0 8px"><b>988 is the Suicide and Crisis Lifeline. It is not 911.</b></p><ul style="margin:0 0 10px;padding-left:20px;line-height:1.45"><li>A trained crisis counselor listens. Free, confidential, 24/7.</li><li>You do not have to be suicidal. An urge to hurt yourself is reason enough.</li><li>Too hard to talk? Text works too.</li><li>Veterans press 1. Español, press 2.</li></ul><div class="sg"><a class="sbtn" href="tel:988" target="_blank" rel="noopener"><b>Call 988</b><span>Talk now</span></a><a class="sbtn" href="sms:988" target="_blank" rel="noopener"><b>Text 988</b><span>Opens your messages</span></a></div><a class="sbtn" href="https://988lifeline.org/chat/" target="_blank" rel="noopener"><b>Chat online</b><span>988lifeline.org</span></a><p style="margin:10px 0 0"><b>In danger right now, or already hurt? Call 911.</b></p></div>`}
 function safetyHTML(t){return `<div class="safety" role="region" aria-label="Get help now"><h2>${esc(t)}</h2><p>You do not have to wait for your session.</p>${safetyButtons()}</div>`}
 function softBanner(d){
   const f=softFlags(d);if(!f.length)return '';
@@ -1645,9 +1659,9 @@ const DEMO=(()=>{try{if(/demo/.test(location.hash))sessionStorage.setItem('ptph-
 let S;
 (function init(){
   let st={};try{const r=localStorage.getItem(KEY);if(r)st=JSON.parse(r)||{}}catch(e){}
-  S={entries:st.entries&&st.entries.length?st.entries:(DEMO?sampleEntries():[]),pulses:st.pulses&&st.pulses.length?st.pulses:(DEMO?samplePulses():[]),id:st.id||'',range:7,enact:st.enact!==false,flagsLog:st.flagsLog||[],seen:st.seen===true,age:'adult',daily:st.daily||{},fb:st.fb||[],client:st.mode!=="personal",pname:st.pname||'',prange:st.prange||30,pfrom:st.pfrom||'',pto:st.pto||'',acts:st.acts||[],xpGoal:st.xpGoal||0};
+  S={entries:st.entries&&st.entries.length?st.entries:(DEMO?sampleEntries():[]),pulses:st.pulses&&st.pulses.length?st.pulses:(DEMO?samplePulses():[]),id:st.id||'',range:7,enact:st.enact!==false,flagsLog:st.flagsLog||[],seen:st.seen===true,age:'adult',daily:st.daily||{},fb:st.fb||[],client:st.mode!=="personal",pname:st.pname||'',prange:st.prange||30,pfrom:st.pfrom||'',pto:st.pto||'',acts:st.acts||[],calms:st.calms||[],lastBackup:st.lastBackup||'',xpGoal:st.xpGoal||0};
 })();
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({entries:S.entries.filter(e=>!e.sample),pulses:S.pulses.filter(p=>!p.sample),id:S.id,enact:S.enact,flagsLog:S.flagsLog,seen:S.seen,age:S.age,daily:S.daily,fb:S.fb,mode:S.client?"client":"personal",pname:S.pname,prange:S.prange,pfrom:S.pfrom,pto:S.pto,acts:S.acts||[],xpGoal:S.xpGoal||0}))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({entries:S.entries.filter(e=>!e.sample),pulses:S.pulses.filter(p=>!p.sample),id:S.id,enact:S.enact,flagsLog:S.flagsLog,seen:S.seen,age:S.age,daily:S.daily,fb:S.fb,mode:S.client?"client":"personal",pname:S.pname,prange:S.prange,pfrom:S.pfrom,pto:S.pto,acts:S.acts||[],calms:S.calms||[],lastBackup:S.lastBackup||'',xpGoal:S.xpGoal||0}))}catch(e){}}
 let relHub=false,growthOpen=false;
 let view='check-in',flow=null,confirmWipe=false,calmState='anxious',calmSkill=null,calmMode=null,run=null,ventRisk=false,showIntro=false,dWeek=0,ventChoice=false,ventText='',evOpen=false,evSec='ev',evPick=-1;
 
@@ -1831,6 +1845,7 @@ function expItems(e,seen){
   if(e.mc||e.p1!=null){add(2,'Did your mood check','notice',XW.mood);return I}
   if(e.door==='rel'){
     add(5,'Checked in','notice',XW.checkin);
+    if((e.skills||[]).length)add(6,'Tried a calming skill','stay',XW.skill);
     if(e.paused)add(4,'Knew it was time to wait','stay',XW.wait);else add(10,'Worked through it with your partner in mind','connect',XW.rel);
     if(e.outcome&&e.outcome!=='We did not talk yet')add(10,'Had the conversation','connect',XW.talk);
     if(e.bring)add(4,'Brought it to session','connect',XW.bring);
@@ -1864,10 +1879,10 @@ function expItems(e,seen){
 }
 function expAll(){
   const dd=Object.keys(S.daily||{}).map(k=>{const x=S.daily[k];return {e:Object.assign({},x,{diary:true,id:'d'+k}),t:x.u||(k+'T20:00:00')}});
-  const ac=(S.acts||[]).map(a=>({e:{act:a,id:'a'+a.id},t:a.t}));
+  const ac=(S.acts||[]).map(a=>({e:{actRec:a,id:'a'+a.id},t:a.t})).concat((S.calms||[]).map(c=>({e:{calm:c,id:'c'+c.id},t:c.t})));
   const recs=real(S.entries).map(e=>({e,t:e.t})).concat(real(S.pulses).filter(p=>p.mc||p.p1!=null).map(p=>({e:p,t:p.t})),dd,ac).sort((a,b)=>new Date(a.t)-new Date(b.t));
   const seen=new Set(),by={},L=[],used={},cap=dCap();
-  recs.forEach(r=>{const it=(r.e.act?[{p:actXP(r.e.act),l:r.e.act.title,k:'connect',w:(actBy(r.e.act.k)||{}).why||'Time spent turning toward your partner.'}]:expItems(r.e,seen)).map(x=>(isFinite(x.p)?x:Object.assign({},x,{p:0}))),tot=it.reduce((a,x)=>a+x.p,0),dk=dayKey(r.t),cnt=Math.min(tot,Math.max(0,cap-(used[dk]||0)));used[dk]=(used[dk]||0)+cnt;by[r.e.id]={it,tot,cnt,t:r.t};L.push({id:r.e.id,t:r.t,it,tot,cnt})});
+  recs.forEach(r=>{const it=(r.e.calm?[{p:5,l:'Did a calming exercise'+(SK[r.e.calm.k]?': '+SK[r.e.calm.k].t:''),k:'stay',w:XW.skill}]:r.e.actRec?[{p:actXP(r.e.actRec),l:r.e.actRec.title||'Time together',k:'connect',w:(actBy(r.e.actRec.k)||{}).why||'Time spent turning toward your partner.'}]:expItems(r.e,seen)).map(x=>(isFinite(x.p)?x:Object.assign({},x,{p:0}))),tot=it.reduce((a,x)=>a+x.p,0),dk=dayKey(r.t),cnt=Math.min(tot,Math.max(0,cap-(used[dk]||0)));used[dk]=(used[dk]||0)+cnt;by[r.e.id]={it,tot,cnt,t:r.t};L.push({id:r.e.id,t:r.t,it,tot,cnt})});
   return {by,L,seen};
 }
 const wkStart=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return +x};
@@ -1965,7 +1980,7 @@ function flowHTML(){
   const asking=['skill','oa','cons'].includes(s.type)&&!s.skip&&flow.optAsk===s.k;
   const valid=stepValid(s,d);
   const nx=l=>`<button class="btn" id="nx" data-act="next" ${valid?'':'disabled'}>${l||'Next'}</button>`;
-  if(s.type==='scale')body=scaleHTML(d[s.k],'pick',s.k);
+  if(s.type==='scale'){body=scaleHTML(d[s.k],'pick',s.k);if(s.k==='level'&&(flow.kind==='checkin'||flow.kind==='rel')&&!KID()&&d.level>=7){body+='<p class="muted" style="margin:14px 0 0;font-size:15px">That is a lot. You can keep going, or take a minute to slow down and breathe first.</p>';foot='<div style="width:100%;flex:1 1 100%;display:flex;flex-direction:column;gap:10px"><button class="btn" data-act="lvl-go" data-v="no">Keep going</button><button class="btn ghost" data-act="lvl-go" data-v="yes">Calm down a little first</button></div>'}}
   else if(s.type==='skill'){
     const key=(d.swap&&d.swap[s.k])||s.key||skillFor(d,s.round),full=s.full!==undefined?s.full:(s.round>1||d.level>=5);
     if(!s.key)sub=s.round===1?(full?'That one is strong, so we will take a full round.':'Even when it is low, a short round keeps the skill ready.'):'Still above 1. Let us try a different skill.';
@@ -2009,9 +2024,10 @@ function flowHTML(){
     +'</div>';
     foot='<button class="btn" data-act="next">Let\'s start</button>'}
   else if(s.type==='brain'){
-    body='<div class="card story brn" style="margin-bottom:14px"><p class="eyebrow" style="margin:0 0 8px">In your body and brain</p>'+brainParas(d).map(x=>'<p>'+cites(x)+'</p>').join('')+'</div>'
-    +'<div class="card" style="margin-bottom:12px"><p class="eyebrow" style="margin:0 0 8px">Some people find these helpful</p><ul class="cw" style="margin:0">'+brainHelps(d).map(h=>'<li><i aria-hidden="true">'+h[0]+'</i><span><b>'+esc(h[1])+'</b> '+cites(h[2])+'</span></li>').join('')+'</ul></div>'
-    +'<p class="muted" style="margin:0 0 6px;font-size:13px">Ideas, not instructions. Use what fits and skip what does not. General wellness information, not a diagnosis or treatment.</p>';
+    const HL=brainHelps(flow.kind==='rel'?Object.assign({},d,{feel:arr(d.under).filter(x=>famOf(x)),urge:arr(d.act),level:d.r1!=null?d.r1:d.level}):d),tk=d.trySk;
+    body=(s.helpsOnly?'':'<div class="card story brn" style="margin-bottom:14px"><p class="eyebrow" style="margin:0 0 8px">In your body and brain</p>'+brainParas(d).map(x=>'<p>'+cites(x)+'</p>').join('')+'</div>')
+    +'<div class="card" style="margin-bottom:12px"><p class="eyebrow" style="margin:0 0 8px">Suggested for you</p><ul class="cw" style="margin:0">'+HL.map(h=>'<li><i aria-hidden="true">'+h[0]+'</i><span><b>'+esc(h[1])+'</b> '+cites(h[2])+(h[3]&&SK[h[3]]?'<br><button class="btn ghost" style="min-height:40px;margin-top:8px;width:auto;padding:6px 18px" data-act="try-sk" data-v="'+esc(h[3])+'">'+(tk&&tk===h[3]?'Hide it':'Try it now')+'</button>'+((d.tried||[]).includes(h[3])?' <small class="muted">Done</small>':''):'')+'</span></li>'+(tk&&tk===h[3]?'<li style="display:block">'+runHTML(h[3],true,false)+'</li>':'')).join('')+'</ul></div>'
+    +'<p class="muted" style="margin:0 0 6px;font-size:13px">Ideas, not instructions. Use what fits and skip what does not. All exercises are also in Calm any time. General wellness information, not a diagnosis or treatment.</p>';
     foot='<button class="btn" data-act="next">Continue</button>'}
   else if(s.type==='val'){
     body='<div class="card story" style="margin-bottom:14px">'+(KID6()?validateKid(d):S.age==='13-17'?validateStory(d).concat([arr(d.need).map(x=>KNV[x]).filter(Boolean)[0],supLine(d)].filter(Boolean)):validateStory(d)).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+'<div class="nbadge" style="margin-bottom:14px"><i>💛</i><div><b>'+(KID()?'You are not alone':'Sharing helps')+'</b><span style="color:var(--ink)">'+esc(NOTALONE[S.age||'adult']||'')+'</span></div></div>';
@@ -2039,11 +2055,12 @@ function flowHTML(){
   let pre='';
   if(flow.kind==='pulse'&&flagged(d))pre=safetyHTML('If you are thinking about suicide, get help now');
   if(flow.kind==='rel'&&flow.i===1)pre=softBanner(d);
-  if(flow.kind==='checkin'){const T=d.level==null?2:tierOf(d.level);if(d.sh==='yes')pre=safetyHTML('If you might hurt yourself or someone else, get help now');else if(T===4&&flow.i===1)pre=safetyHTML('If you are in danger, use these now')}
+  if(flow.kind==='checkin'){const T=d.level==null?2:tierOf(d.level);if(d.sh==='yes')pre=safetyHTML('If you might hurt yourself or someone else, get help now');else if(T===4&&flow.i===1)pre=safetyHTML('If you are in danger, use these now');if(s.k==='urge'&&arr(d.urge).includes('Hurt myself'))pre=h988()}
   if(asking){body=`<p style="margin:0 0 8px">Slow breathing and checking in with your body calm your nervous system. Even one minute helps, and you can do it quietly, even at work.</p><p class="muted" style="margin:0 0 16px">It is your choice. Your check-in is saved either way${PUB()?'':', and your therapist will see it'}.</p>`;foot=`<button class="btn big" data-act="opt-no">Okay, I will try it</button><button class="btn ghost" data-act="opt-yes">Not right now</button>`}
   else if(['skill','oa','cons'].includes(s.type)&&!s.skip)foot+=`<button class="back optout" data-act="opt-ask" data-v="${s.k}">I don't have time right now</button>`;
   const cmpv=s.type==='skill'&&!asking;
-  return `<section${cmpv?' class="cmp"':''}><div class="flow-top"><button class="back" data-act="back">${flow.i?'Back':'Cancel'}</button><div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${flow.i+1}"><i style="width:${(flow.i+1)/n*100}%"></i></div><span class="fart">${flowArt()}</span></div>
+  const rfl=['val','brain','share'].includes(s.type);
+  return `<section class="${cmpv?'cmp':''}${rfl?' refl':''}"><div class="flow-top"><button class="back" data-act="back">${flow.i?'Back':'Cancel'}</button><div class="bar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${flow.i+1}"><i style="width:${(flow.i+1)/n*100}%"></i></div><span class="fart">${flowArt()}</span></div>
   ${pre}${cmpv?'':`<p class="eyebrow stepn">${flow.i+1} of ${n}</p>${s.lbl&&!asking?`<p class="eyebrow" style="margin:0 0 2px;color:var(--accent)">${esc(s.lbl)}</p>`:''}<h1${s.t.length>60?' class="long"':''}>${esc(asking?'Skip this one?':s.t)}</h1>${asking?'':sub?`<p class="sub">${esc(sub)}</p>`:'<div style="height:14px"></div>'}${(flow.kind==='rel'||flow.kind==='follow')&&['are','lcard','listen','script','pcard','tell'].includes(s.k)?lsnChip():''}`}${body}<div class="stack foot">${foot}${skip}</div></section>`;
 }
 function doneTx(){const f=(S.fb||[]).find(x=>x.id===flow.fbId),risk=f&&f.say&&RISK.test(f.say);return `<section><div class="doneart">${ART.check}</div><h1>${f?'Thank you':'No problem'}</h1><p class="sub">${f?'Your therapist will see this. It helps shape how therapy fits you.':'Nothing was saved. You can do this any time.'}</p>${risk?safetyHTML('If you might hurt yourself or someone else, get help now'):''}<button class="btn" data-act="finish">Done</button></section>`}
@@ -2064,7 +2081,7 @@ function doneCheckin(){
   const su=(has(en,'urge','Drink or use')||has(en,'urge','Eat, drink or use'))?'<div class="notice"><p>If you want support with the urge to drink or use, this helpline is free, confidential and open 24/7.</p></div>'+SA():'';
   const hot=en.after>=9||(en.flags||[]).length;
   const sf=hot?safetyHTML((en.flags||[]).length?'If you might hurt yourself or someone else, get help now':'If it stays this high, get help now'):'';
-  const nudge=has(en,'area','Something with my partner')?`<div class="card"><h2>Want To Work On The Part With Your Partner?</h2><p class="muted" style="margin:0 0 12px">The Relationship check-in helps you find what is underneath and how to say it.</p><button class="btn ghost" data-act="start-rel">Open Relationship</button></div>`:'';
+  const nudge=has(en,'area','Something with my partner')?`<div class="card"><h2>Want To Work On The Part With Your Partner?</h2><p class="muted" style="margin:0 0 12px">The Relationship check-in helps you find what is underneath and how to say it.</p><button class="btn ghost" data-act="start-rel" data-v="${en.id}">Open Relationship</button></div>`:'';
   if(en.kid){
     const ag=ageOf(en),yo=ag==='6-9',te=ag==='13-17';
     const all=kidList(),nb=KBD.filter(x=>kidBadges(all).includes(x[0])&&!kidBadges(all.filter(z=>z.id!==en.id)).includes(x[0]));
@@ -2091,7 +2108,7 @@ function doneRel(){
   if(hardStop(d))return stopHTML(d);
   const en=S.entries.find(x=>x.id===flow.entryId)||{},soft=softBanner(d),bb=bringBtn(en);
   if(en.paused)return `<section><h1>Not Yet, and That Is Okay</h1><p class="sub">Your body needs more time before a hard conversation. Waiting is a skill too.</p>${receiptHTML(en.id)}<div class="stack"><button class="btn" data-act="vent">Write it out first</button>${bb}<button class="btn ghost" data-act="finish">Done</button></div><p class="muted" style="font-size:14px;margin-top:16px">Come back when it is 4 or below. Bring this to your session.</p></section>`;
-  if(!canEnact(d)||d.coach!=='yes')return `<section><div class="doneart">${ART.check}</div><h1>Saved For Your Session</h1><p class="sub">${softFlags(d).length?'The steps that lead into the talk are paused for now. ':''}You did the hard part: naming what happened inside you.</p>${receiptHTML(en.id)}${soft}${asmCard(d)}<div style="height:16px"></div><div class="stack">${bb}<button class="btn" data-act="finish">Done</button></div></section>`;
+  if(!canEnact(d)||!(d.coach==='yes'||(d.coach==='calm'&&d.coachOk)))return `<section><div class="doneart">${ART.check}</div><h1>Saved For Your Session</h1><p class="sub">${softFlags(d).length?'The steps that lead into the talk are paused for now. ':''}You did the hard part: naming what happened inside you.</p>${receiptHTML(en.id)}${soft}${asmCard(d)}<div style="height:16px"></div><div class="stack">${bb}<button class="btn" data-act="finish">Done</button></div></section>`;
   return `<section><div class="doneart">${ART.check}</div><h1>You Are Ready</h1><p class="sub">When you have talked, come back and tell me how it went. It will be on your home screen.</p>${receiptHTML(en.id)}<div class="card" style="margin-bottom:16px"><h2>Remember A.R.E.</h2><p style="margin:0">Be accessible, responsive and engaged. Reflect, validate, empathize. You do not have to agree to say "that makes sense." If you start to flood, pause and breathe.</p></div><div class="stack">${bb}<button class="btn" data-act="finish">Done</button></div></section>`;
 }
 const CALM={anxious:['Reset','Thoughts','Orient','Imagery'],anger:['Reset','Burst','Thoughts','Describe'],numb:['Orient','Move','Reset','Describe'],heavy:['Encourage','Reset','Imagery','Defuse'],mixed:['Reset','Orient','Describe','Defuse']};
@@ -2597,7 +2614,9 @@ function moveGate(key){
 function stopRun(){padStop();if(run){clearInterval(run.timer);try{run.lock&&run.lock.release()}catch(e){}run=null}}
 function applyRun(){const p=run.ph[run.i],o=$('#orb');if(!o)return;const st=$('#stage');if(st&&st.classList.contains('mv')){st.classList.toggle('isfig',!!p[3]);st.classList.add('going');if(p[3])$('#figin').innerHTML=figSVG(p[3])}o.style.setProperty('--dur',(p[3]?0:p[1])+'s');o.style.transform='scale('+(p[3]?1:p[2])+')';{const oc=$('#orb-c');if(oc)oc.style.transform='scale('+(1/(p[3]?1:p[2])).toFixed(3)+')'}$('#sk-cap').textContent=p[0];$('#orb-c').textContent=run.left;if(st&&run.pre)st.classList.toggle('fx',run.i<run.pre);$('#sk-round').textContent=(run.i<(run.pre||0))?'Checking in with your body':run.cyc>=20?(m=>m<=1?'About 1 minute left':'About '+m+' minutes left')(Math.ceil((run.cyc-run.c)*10/60)):run.cyc>1?'Round '+(run.c+1)+' of '+run.cyc:''}
 function endRun(done){
-  stopRun();const o=$('#orb');if(!o)return;const st0=$('#stage');if(st0)st0.classList.remove('going');
+  const rk=run&&run.key;stopRun();
+  if(done&&!flow&&view==='calm'&&rk){S.calms=S.calms||[];S.calms.push({id:Date.now(),t:new Date().toISOString(),k:rk});persist();setTimeout(()=>{const r=expAll().by['c'+S.calms[S.calms.length-1].id];toast(r&&r.cnt?'+'+r.cnt+' eXP for calming down':'Calming exercise saved')},900)}const o=$('#orb');if(!o)return;const st0=$('#stage');if(st0)st0.classList.remove('going');
+  if(done&&flow&&flow.data&&flow.data.trySk&&rk===flow.data.trySk){const T=flow.data.tried=flow.data.tried||[];if(!T.includes(rk))T.push(rk)}
   if(flow&&flow.kind==='checkin'){const cs=flow.steps[flow.i];if(cs&&(cs.k==='focus'||cs.fx)){if(done)flow.data.focusDone=1;else flow.data.focusStop=1}}
   if(done){doneChime();o.style.setProperty('--dur','1s');o.style.transform='scale(.8)';$('#orb-c').textContent='';$('#sk-cap').textContent='Done. Notice what changed in your body.';$('#sk-round').textContent='';$('#sk-btn').textContent='Again'}
   else{$('#orb-c').textContent='';$('#sk-cap').textContent='Paused';$('#sk-btn').textContent='Start'}
@@ -2606,7 +2625,7 @@ function endRun(done){
 function startRun(key,full){
   if(!$('#orb'))return;const sk=skx(key);
   const pre0=[];
-  run={ph:pre0.concat(sk.ph),pre:pre0.length,cyc:full?sk.cyc[0]:sk.cyc[1],i:0,c:0,left:(pre0.concat(sk.ph))[0][1]};
+  run={key,ph:pre0.concat(sk.ph),pre:pre0.length,cyc:full?sk.cyc[0]:sk.cyc[1],i:0,c:0,left:(pre0.concat(sk.ph))[0][1]};
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>{if(run)run.lock=l;else l.release()}).catch(()=>{})}catch(e){}
   $('#sk-btn').textContent='Stop';{const st=$('#stage');if(st){const r=st.getBoundingClientRect(),vb=innerHeight-150;if(r.bottom>vb||r.top<60)st.scrollIntoView({behavior:'smooth',block:'center'})}}const nx=$('#sk-next');if(nx)nx.hidden=true;applyRun();cueInit();padStart();if(!/^(Breathe in|In ·)/.test(run.ph[0][0]))bowl();cuePhase();
   run.timer=setInterval(()=>{
@@ -2638,7 +2657,7 @@ function PDF(){
   o.para=(s,sz,b,c,opt)=>{opt=opt||{};const x=opt.x==null?M:opt.x,mw=opt.w||(W-M-x),lh=opt.lh||sz*1.38;wrapT(s,sz,b,mw).forEach(l=>{o.need(lh);o.text(x,y+sz,l,sz,b,c);y+=lh});if(opt.gap)y+=opt.gap};
   o.h=(s)=>{o.need(34);y+=8;o.text(M,y+13,s,13,true,[94,62,133]);y+=18;o.line(M,y,W-M,y,[224,214,234],.8);y+=8};
   o.build=(foot)=>{
-    const n=pg.length;pg.forEach((p,i)=>{p.push(T(M,H-26,foot[0],7.5,false,[110,125,128]));p.push(T(W-M-tw('Page '+(i+1)+' of '+n,7.5),H-26,'Page '+(i+1)+' of '+n,7.5,false,[110,125,128]));p.push(T(M,H-36,foot[1],7.5,false,[110,125,128]))});
+    const n=pg.length;pg.forEach((p,i)=>{wrapT(foot[0],7.5,false,W-2*M-70).slice(0,2).forEach((l,j)=>p.push(T(M,H-26+j*9,l,7.5,false,[110,125,128])));p.push(T(W-M-tw('Page '+(i+1)+' of '+n,7.5),H-26,'Page '+(i+1)+' of '+n,7.5,false,[110,125,128]));p.push(T(M,H-36,foot[1],7.5,false,[110,125,128]))});
     const objs=[];objs.push('<</Type/Catalog/Pages 2 0 R>>');objs.push('<</Type/Pages/Kids ['+pg.map((_,i)=>(5+2*i)+' 0 R').join(' ')+'] /Count '+n+'>>');
     objs.push('<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>');objs.push('<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>');
     pg.forEach((p,i)=>{const c=p.join('\n');objs.push(`<</Type/Page/Parent 2 0 R/MediaBox [0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`);objs.push(`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
@@ -2810,6 +2829,11 @@ function makePDF(){
   P.h('At a glance');
   const y0=P.y(),bw=(W-2*M-20)/3,vals=[[String(o.n),'Check-ins'],[o.n?o.avgStart.toFixed(1):'-','Average start (0-10)'],[o.avgEnd!=null?o.avgEnd.toFixed(1):'-','Average end (0-10)']];
   vals.forEach((v,i)=>{const x=M+i*(bw+10);P.rect(x,y0,bw,52,[247,243,251]);P.text(x+10,y0+27,v[0],22,true,TEAL);P.text(x+10,y0+43,v[1],8.5,false,GRAY)});P.sety(y0+64);
+  const inP=t=>{const x=+new Date(t);return x>=o.start&&x<o.end};
+  const MCL=real(S.pulses).filter(x=>(x.mc||x.p1!=null)&&inP(x.t)).sort((a,b)=>new Date(b.t)-new Date(a.t));
+  const DYL=Object.keys(S.daily||{}).filter(k=>{const x=S.daily[k];return x&&!x.kid&&(x.sl!=null||x.sq!=null||x.ea!=null||(x.us&&x.us.length))&&inP(k+'T12:00:00')}).sort().reverse();
+  const CLL=(S.calms||[]).filter(c=>inP(c.t)).sort((a,b)=>new Date(b.t)-new Date(a.t));
+  {const y1=P.y(),v2=[[String(MCL.length),'Mood checks'],[String(DYL.length),'Diary days'],[String(CLL.length),'Calming exercises']];v2.forEach((v,i)=>{const x=M+i*(bw+10);P.rect(x,y1,bw,52,[247,243,251]);P.text(x+10,y1+27,v[0],22,true,TEAL);P.text(x+10,y1+43,v[1],8.5,false,GRAY)});P.sety(y1+64)}
   {const B=pbuckets(pgran()),SR=pseries(B),G=pgreen(B);
    if(SR.some(k=>k.ci!=null||k.mo!=null)){P.need(230);P.h('How you have been feeling ('+({d:'by day',w:'by week',m:'by month'})[pgran()]+')');
     const cx0=M+24,cw=W-2*M-28,cy0=P.y()+4,ch=150,n=SR.length,bw2=cw/n,X=i=>cx0+bw2*(i+.5),Y=v=>cy0+v/10*ch;
@@ -2866,6 +2890,17 @@ function makePDF(){
       rows.forEach(r=>{const ls=wrapT(String(r[1]),9.5,false,W-2*M-118);P.need(ls.length*13+3);const yy=P.y();P.text(M+8,yy+10,r[0],9,true,GRAY);ls.forEach((l,i)=>P.text(M+118,yy+10+i*13,l,9.5));P.sety(yy+ls.length*13+3)});
       P.sety(P.y()+8)});
   }
+  const tbl=(head,cols,rows)=>{P.need(16+Math.min(rows.length,3)*13);let y=P.y();head.forEach((h,i)=>P.text(M+cols[i],y+9,h,8.5,true,GRAY));P.sety(y+14);
+    rows.forEach(r=>{const wr=r.map((c,i)=>wrapT(String(c==null||c===''?'-':c),9,false,(i<r.length-1?cols[i+1]:W-2*M)-cols[i]-8));const h=Math.max(...wr.map(x=>x.length))*12+3;P.need(h);const yy=P.y();wr.forEach((ls,i)=>ls.forEach((l,j)=>P.text(M+cols[i],yy+9+j*12,l,9,i===0)));P.sety(yy+h)})};
+  const fd=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  if(MCL.length){P.h('Mood checks');P.para('Each item is how often it happened, from 0 (not at all) to 3 (nearly every day). Newest first.',9,false,GRAY,{gap:4});
+    const F=v=>v==null?'-':String(v);tbl(['Date','Little interest','Down','Nervous','Worrying','Notes'],[0,95,170,215,270,330],MCL.slice(0,40).map(x=>[fd(x.t),F(x.p1),F(x.p2),F(x.g1),F(x.g2),(x.gen||'')]))}
+  if(DYL.length){P.h('Diary');P.para('Sleep, eating and substances logged for each day. Newest first.',9,false,GRAY,{gap:4});
+    const D=(k,v)=>v==null?'-':DAILY[k].o[v];tbl(['Day','Sleep','Sleep quality','Eating','Alcohol, drugs, caffeine'],[0,95,170,270,360],DYL.slice(0,40).map(k=>{const x=S.daily[k];return [fd(k+'T12:00:00'),D('sl',x.sl),D('sq',x.sq),D('ea',x.ea),(x.us||[]).join(', ')]}))}
+  {const mo=new Date(),ms=+new Date(mo.getFullYear(),mo.getMonth(),1),mN=(S.calms||[]).filter(c=>+new Date(c.t)>=ms).length;
+   P.h('Calming exercises');P.para(`${CLL.length} in this period. ${mN} so far this month (${mo.toLocaleDateString(undefined,{month:'long'})}). Each one earns eXP.`,10,false,null,{gap:4});
+   if(CLL.length){const by={};CLL.forEach(c=>{const n=SK[c.k]?SK[c.k].t:c.k;by[n]=(by[n]||0)+1});P.para('Most used: '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+' ('+x[1]+')').join(', ')+'.',9.5,false,GRAY,{gap:4});
+     tbl(['When','Exercise'],[0,150],CLL.slice(0,30).map(c=>{const d=new Date(c.t);return [fd(c.t)+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),SK[c.k]?SK[c.k].t:c.k]}))}}
   P.h('About this report');
   P.para('This report was made on your device from the entries you chose to make. Nothing was sent to anyone. Trends are simple comparisons of your own numbers and can be affected by how often you check in. Distress ratings run from 0 (calm) to 10 (most distress). The daily mood check uses short mood and worry questions adapted from public screening questionnaires and reworded to cover the past 24 hours; its scores are not screener scores and are not a diagnosis.',9,false,GRAY,{gap:4});
   P.para('Created by Rick Williams, MA, AMFT'+(TX.reg?', CA registration #'+TX.reg:'')+(TX.sup?'. Working under the supervision of '+TX.sup:'')+(TX.clinic?', '+TX.clinic:'')+'. Want to talk to a therapist? California residents may text or call '+TX.show+' for an appointment or consultation (not for emergencies).',9,false,GRAY);
@@ -3073,7 +3108,7 @@ function actLog(){
   av.done={k:a.k,xp,bon:av.bon.slice(),id:S.acts[S.acts.length-1].id};av.bon=[];
 }
 document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.xpgoal){const v=Math.max(10,Math.min(1000,Math.round(+e.target.value||100)));S.xpGoal=v;e.target.value=v;persist()}});
-function dataBody(){return JSON.stringify({ptc:1,id:S.id||'',age:S.age||'',name:S.pname||'',exported:new Date().toISOString(),entries:real(S.entries),pulses:real(S.pulses),daily:S.daily||{},acts:S.acts||[],xpGoal:wGoal()})}
+function dataBody(){return JSON.stringify({ptc:1,id:S.id||'',age:S.age||'',name:S.pname||'',exported:new Date().toISOString(),entries:real(S.entries),pulses:real(S.pulses),daily:S.daily||{},acts:S.acts||[],calms:S.calms||[],xpGoal:wGoal()})}
 async function saveData(isBackup){
   const msg=$(isBackup?'#bkmsg':'#pdmsg');const set=t=>{if(msg)msg.textContent=t};
   const body=dataBody();
@@ -3096,6 +3131,7 @@ function restoreData(file){
     const eh=have(S.entries);d.entries.forEach(x=>{if(x&&typeof x==='object'&&!x.sample&&!eh.has(key(x))){S.entries.push(x);eh.add(key(x));added++}});
     const ph=have(S.pulses);d.pulses.forEach(x=>{if(x&&typeof x==='object'&&!x.sample&&!ph.has(key(x))){S.pulses.push(x);ph.add(key(x));added++}});
     S.acts=S.acts||[];const ah=have(S.acts);(Array.isArray(d.acts)?d.acts:[]).forEach(x=>{if(x&&typeof x==='object'&&!ah.has(key(x))){S.acts.push(x);ah.add(key(x));added++}});
+    S.calms=S.calms||[];const ch=have(S.calms);(Array.isArray(d.calms)?d.calms:[]).forEach(x=>{if(x&&typeof x==='object'&&!ch.has(key(x))){S.calms.push(x);ch.add(key(x));added++}});
     S.daily=S.daily||{};if(d.daily&&typeof d.daily==='object')Object.keys(d.daily).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&!S.daily[k]&&d.daily[k]&&typeof d.daily[k]==='object'){S.daily[k]=d.daily[k];added++}});
     if(!S.id&&typeof d.id==='string')S.id=d.id.slice(0,12);if(!S.pname&&typeof d.name==='string')S.pname=d.name.slice(0,40);
     persist();render();const m2=$('#bkmsg');if(m2)m2.textContent=added?'Restored '+added+' item'+(added===1?'':'s')+'.':'Nothing new to restore. Everything in that file is already here.'
@@ -3120,7 +3156,8 @@ function cites(t){let h=esc(t||'');const ph=[];CITEK.forEach(k=>{const e=esc(k);
 const BRAINU={"Yilmaz Balban et al., 2023":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947","Coan, Schaefer and Davidson, 2006":"https://pubmed.ncbi.nlm.nih.gov/17201784/"};
 Object.assign(CITEU,BRAINU);CITEK=Object.keys(CITEU).sort((a,b)=>b.length-a.length);
 function brainStep(d){
-  if(KID6()||posOnly(d)||(d.level!=null&&tierOf(d.level)>=4))return null;
+  if(KID6()||posOnly(d))return null;
+  if(d.level!=null&&tierOf(d.level)>=4)return {k:'brain',type:'brain',helpsOnly:1,t:'Suggested For You',s:'A few things that may help right now.'};
   return {k:'brain',type:'brain',t:'What May Be Going On Inside',s:'A little about your body and brain.'};
 }
 function brainParas(d){
@@ -3149,15 +3186,20 @@ function brainParas(d){
 function brainHelps(d){
   const f=(d.feel||[]).filter(x=>x!=='Not sure'),fams=f.map(famOf),sn=arr(d.sens),bl=bodyList(d),uc=arr(d.urge).map(urgeCat),lvl=d.level==null?3:d.level;
   const has=x=>fams.includes(x),H=[];
-  const aro=has('Fear')||has('Anger')||lvl>=6||sn.some(x=>['Buzzing','Tight','Fluttery','Hot','Pressure','Knotted'].includes(x))||bl.includes('Heart racing');
+  const sleep=/sleep/i.test(arr(d.area).join(' ')+' '+arr(d.sx).join(' ')+' '+(d.what||''))||/can.?t (fall )?sleep|insomnia/i.test(d.what||'');
+  const aro=has('Fear')||has('Anger')||lvl>=5||sn.some(x=>['Buzzing','Tight','Fluttery','Hot','Pressure','Knotted'].includes(x))||bl.includes('Heart racing');
   const low=has('Numb')||has('Sadness')||has('Shame');
-  if(aro)H.push(['🫁','A slow breath with a longer breath out','A few minutes of exhale-focused breathing improved mood in a trial (Yilmaz Balban et al., 2023). Slow breathing is also linked to calmer body states (Zaccaro et al., 2018).']);
-  if(low||uc.includes('withdraw'))H.push(['🚶','Gentle movement or a little time outside','Both are linked to better mood and less stress (Singh et al., 2023; Bratman et al., 2019).']);
-  if(has('Anger')||uc.includes('lash'))H.push(['💪','Giving the energy somewhere to go','A brisk walk, shaking out your arms or pushing against a wall can use up what stress builds.']);
+  const bk=(typeof bodySkill==='function'&&bodySkill(d))||'Reset';
+  if(sleep)H.push(['🌙','Slow breathing to help you fall asleep','Lying down, breathe slowly into your belly and let each breath out be longer than the breath in. Slow breathing helps the body shift toward rest (Zaccaro et al., 2018).','Stomach']);
+  if(aro&&!sleep)H.push(['🫁','A slow breath with a longer breath out','A few minutes of exhale-focused breathing improved mood in a trial (Yilmaz Balban et al., 2023). Slow breathing is also linked to calmer body states (Zaccaro et al., 2018).',SK[bk]&&!MOVEK[bk]?bk:'Reset']);
+  if(low||uc.includes('withdraw'))H.push(['🚶','A short walk or a little time outside','Even 10 minutes helps. Both are linked to better mood and less stress (Singh et al., 2023; Bratman et al., 2019).',has('Numb')?'Numb or nowhere':null]);
+  if(has('Anger')||uc.includes('lash'))H.push(['💪','Giving the energy somewhere to go','A brisk walk, shaking out your arms or pushing against a wall can use up what stress builds.','Burst']);
   if(has('Sadness')||uc.includes('reach')||uc.includes('withdraw')||arr(d.mean).some(x=>/alone|nobody|burden/i.test(x)))H.push(['🤝','Time with someone safe','Even a short message or call. Strong social ties are linked to better health (Holt-Lunstad, Smith and Layton, 2010).']);
   if(arr(d.mean).length||has('Shame')||has('Fear'))H.push(['✍️','Writing it out for a few minutes','Writing about what is on your mind has been linked to health benefits (Pennebaker, 1997).']);
+  if(sleep){const K=H.filter(h=>!/walk|outside|someone safe|energy somewhere/i.test(h[1]));K.splice(1,0,['🧠','Give your mind something gentle to do','Racing thoughts keep the body alert. A calm, boring mental task can help them slow down.','Thoughts']);H.length=0;H.push(...K)}
+  if(!H.some(h=>h[3]&&!MOVEK[h[3]]&&h[3]!=='Burst'))H.unshift(['🫁','A few slow breaths','Breathing out longer than you breathe in can help your body settle (Zaccaro et al., 2018).','Reset']);
   H.push(['💧','The basics','Water, something to eat and some rest. Stress feels bigger when the body is run down.']);
-  return H.slice(0,3);
+  return H.slice(0,4);
 }
 function lsnHTML(){
   const q=t=>`<i>"${esc(t)}"</i>`;
@@ -3382,19 +3424,19 @@ function finalize(){
   if(flow.kind==='checkin'){
     const T=tierOf(d.level),P=plan(d,T),rr=[],sk=[];
     for(let i=1;i<=3;i++){if(d['r'+i]!=null&&flow.steps.some(x=>x.k==='r'+i)){rr.push(d['r'+i]);sk.push((d.swap&&d.swap['sk'+i])||P[i-1])}}
-    const en={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,door:'in',level:d.level,body:bodyList(d),feel:d.feel||[],area:arr(d.area).join(', '),flash:arr(d.flash).join(', '),mean:arr(d.mean).join(', '),need:arr(d.need).join(', '),urge:arr(d.urge).join(', '),facts:d.facts||'',helped:arr(d.helped).join(', '),note:(d.note||'').trim(),what:(d.what||'').trim(),affect:(d.affect||'').trim(),skills:sk,r:rr,after:rr.length?rr[rr.length-1]:(d.r0!=null?d.r0:(T>0?null:d.level)),flags:d.sh==='yes'?['harm']:[],state:d.state||'',prof:T>0?profile(d):'',opt:d.optSkills||[],kid:KID()?1:0,age:S.age||'adult'};
+    const en={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,door:'in',level:d.level,body:bodyList(d),feel:d.feel||[],area:arr(d.area).join(', '),flash:arr(d.flash).join(', '),mean:arr(d.mean).join(', '),need:arr(d.need).join(', '),urge:arr(d.urge).join(', '),facts:d.facts||'',helped:arr(d.helped).join(', '),note:(d.note||'').trim(),what:(d.what||'').trim(),affect:(d.affect||'').trim(),skills:sk.concat((d.tried||[]).filter(x=>!sk.includes(x))),r:rr,after:rr.length?rr[rr.length-1]:(d.r0!=null?d.r0:(T>0?null:d.level)),flags:(d.sh==='yes'||arr(d.urge).includes('Hurt myself'))?['harm']:[],state:d.state||'',prof:T>0?profile(d):'',opt:d.optSkills||[],kid:KID()?1:0,age:S.age||'adult'};
     en.widen=arr(d.widen).concat((d.widenOwn||'').trim()?[(d.widenOwn||'').trim()]:[]);en.step=arr(d.smallstep).concat((d.smallstepOwn||'').trim()?[(d.smallstepOwn||'').trim()]:[]);
-    packEn(en,d,['area','flash','mean','need','care','under','urge','helped','sx','sens','says','ksup']);['area','flash','mean','need','urge','helped','sx','sens','says','ksup'].forEach(k=>{const o=(d[k+'Own']||'').trim();if(o&&arr(d[k]).some(isNS)){en[k+'Own']=o;en[k+'A']=ownJoin(d,k);if(typeof en[k]==='string')en[k]=ownJoin(d,k).join(', ')}});if(d.state==='mixed'&&(d.stateOwn||'').trim())en.stateOwn=d.stateOwn.trim();en.focus=d.focusDone?'done':d.focusStop?'stop':'';if(d.path==='session'&&!PUB()){en.bring=true;en.asked=true}if(d.inv1==='no'||d.inv2==='no')en.invNo=1;en.ksup=arr(d.ksup).join(', ');en.under=arr(d.under).join(', ');en.care=arr(d.care).join(', ');en.nxt=d.next||(T>0?'process':'');if(d.bringq){en.bring=d.bringq==='yes';en.asked=true}
+    packEn(en,d,['area','flash','mean','need','care','under','urge','helped','sx','sens','says','ksup']);['area','flash','mean','need','urge','helped','sx','sens','says','ksup'].forEach(k=>{const o=(d[k+'Own']||'').trim();if(o&&arr(d[k]).some(isNS)){en[k+'Own']=o;en[k+'A']=ownJoin(d,k);if(typeof en[k]==='string')en[k]=ownJoin(d,k).join(', ')}});if(d.state==='mixed'&&(d.stateOwn||'').trim())en.stateOwn=d.stateOwn.trim();en.focus=d.focusDone?'done':d.focusStop?'stop':'';if(d.path==='session'&&!PUB()){en.bring=true;en.asked=true}if((d.inv1==='no'&&KID())||d.inv2==='no')en.invNo=1;en.ksup=arr(d.ksup).join(', ');en.under=arr(d.under).join(', ');en.care=arr(d.care).join(', ');en.nxt=d.next||(T>0?'process':'');if(d.bringq){en.bring=d.bringq==='yes';en.asked=true}
     {const sh=arr(d.share);if(sh.includes('therapist')&&!PUB()){en.bring=true;en.asked=true}if(sh.length){en.asked=true;en.shareA=sh;if(d.sent)en.shared=sh.filter(x=>x!=='therapist'&&x!=='here')}}
     S.entries=S.entries.filter(x=>!x.sample).concat(en);flow.entryId=en.id;
   }else if(flow.kind==='rel'){
     if(hardStop(d)){S.flagsLog.push({id:Date.now(),t:flow.t,flags:(d.safety||[]).filter(x=>x!=='none')})}
     else{
       const rr=[],sk=[],RP=relPlan(d);if(d.r1!=null){rr.push(d.r1);sk.push((d.swap&&d.swap.sk1)||RP[0])}if(d.r2!=null){rr.push(d.r2);sk.push((d.swap&&d.swap.sk2)||RP[1])}
-      const calmAfter=rr.length?rr[rr.length-1]:d.level,paused=calmAfter>4&&!(d.optSteps||[]).length;
-      const en={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,door:'rel',level:d.level,r:rr,skills:sk,after:calmAfter,paused,flags:(d.safety||[]).filter(x=>x!=='none'),talk:null,outcome:null,opt:d.optSkills||[]};
-      Object.assign(en,{side:d.side,trig:lab('trig'),flash:lab('flash'),body:locs(d),bodyQ:quals(d).join(' and '),what:(d.what||'').trim(),affect:(d.affect||'').trim(),note:(d.note||'').trim(),coached:d.coach==='yes'});
-      if(!paused){Object.assign(en,{go:lab('go'),road:(d.road||'').trim(),seen:(d.seen||'').trim(),pup:lab('pup'),pfeel:lab('pfeel'),mean:lab('mean'),act:lab('act'),under:lab('under'),feel:lab('under')?[lab('under')]:[],need:lab('need'),urge:lab('act'),talk:canEnact(d)&&d.coach==='yes'?'ready':null})}
+      const calmAfter=rr.length?rr[rr.length-1]:d.level,paused=d.coach==='calm'&&!d.coachOk;
+      const en={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,door:'rel',level:d.level,r:rr,skills:sk.concat((d.tried||[]).filter(x=>!sk.includes(x))),after:calmAfter,paused,flags:(d.safety||[]).filter(x=>x!=='none'),talk:null,outcome:null,opt:d.optSkills||[]};
+      Object.assign(en,{side:d.side,trig:lab('trig'),flash:lab('flash'),body:locs(d),bodyQ:quals(d).join(' and '),what:(d.what||'').trim(),affect:(d.affect||'').trim(),note:(d.note||'').trim(),coached:d.coach==='yes'||(d.coach==='calm'&&!!d.coachOk)});
+      {Object.assign(en,{go:lab('go'),road:(d.road||'').trim(),seen:(d.seen||'').trim(),pup:lab('pup'),pfeel:lab('pfeel'),mean:lab('mean'),act:lab('act'),under:lab('under'),feel:lab('under')?[lab('under')]:[],need:lab('need'),urge:lab('act'),talk:canEnact(d)&&(d.coach==='yes'||(d.coach==='calm'&&d.coachOk))?'ready':null})}
       ['trig','flash','mean','act','under','need','go','bsens'].forEach(k=>{en[k+'A']=labA(k)});if(arr(d.bsens).length||(d.bsensOwn||'').trim()){en.body=labA('bsens');en.bodyQ=''}en.urgeA=en.actA;if(!paused)en.feel=en.underA;
       S.entries=S.entries.filter(x=>!x.sample).concat(en);flow.entryId=en.id;
     }
@@ -3418,16 +3460,19 @@ const ACTS={
   'rel-hub-back':()=>{relHub=false;render()},
   growth:()=>{growthOpen=true;render();window.scrollTo(0,0)},
   'growth-back':()=>{growthOpen=false;render();window.scrollTo(0,0)},
-  'start-rel':()=>{if(needId())return;relHub=false;const w=flow&&flow.data&&flow.data.what;flow={kind:'rel',steps:relSteps({}),i:0,data:w?{what:w}:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
+  'start-rel':v=>{if(needId())return;relHub=false;const pe=v&&S.entries.find(x=>String(x.id)===String(v)),w=(flow&&flow.data&&flow.data.what)||(pe&&pe.what);flow={kind:'rel',steps:relSteps({}),i:0,data:w?{what:w}:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
   'start-follow':v=>{relHub=false;flow={kind:'follow',steps:followSteps(),i:0,data:{},t:new Date().toISOString(),entryId:Number(v)};render();window.scrollTo(0,0)},
   'start-daily':()=>{if(needId())return;const rp=real(S.pulses).sort((a,b)=>new Date(b.t)-new Date(a.t))[0];if(rp&&dayKey(rp.t)===dayKey(new Date())){go('diary');return}ACTS['start-pulse']();if(flow)flow.chain=1},
   'pulse-to-diary':()=>{flow=null;celD=null;view='diary';try{location.hash='diary'}catch(e){}render();window.scrollTo(0,0)},
   'start-pulse':()=>{if(needId())return;if(view!=='diary'){view='diary';try{location.hash='diary'}catch(e){}}flow={kind:'pulse',steps:pulseSteps({}),i:0,data:{},t:new Date().toISOString()};render();window.scrollTo(0,0)},
+  'try-sk':v=>{if(run)endRun(false);flow.data.trySk=flow.data.trySk===v?null:v;sooReady=moveOk=false;render()},
+  'lvl-go':v=>{flow.data.inv1=v;advance()},
   pick:(v,k)=>{const s=flow.steps[flow.i];
     if(k==='relgo'&&v==='rel'){ACTS['start-rel']();return}
     flow.data[k]=s.type==='scale'?+v:(s.type==='opt'&&/^\d+$/.test(v))?+v:v;render();
     if(s.type==='scale'&&/^r\d$/.test(s.k)&&flow.kind==='checkin')toast('Noted. More exercises are in Calm any time.');
     if(s.type==='opt'&&(s.o||[]).some(o=>isNS(o[0])&&String(o[1])===String(v))){setTimeout(()=>{const i=$('#ns-'+k);if(i)i.focus()},60);return}
+    if(k==='level'&&(flow.kind==='checkin'||flow.kind==='rel')&&!KID()&&+v>=7)return;
     const at=flow.i;setTimeout(()=>{if(flow&&flow.i===at)advance()},220)},
   sel:(v,k)=>{flow.data[k]=flow.data[k]===v?undefined:v;render()},
   'tog-safety':v=>{let a=(flow.data.safety||[]).slice();if(v==='none')a=a.includes('none')?[]:['none'];else{a=a.filter(x=>x!=='none');const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}flow.data.safety=a;render()},
@@ -3450,7 +3495,7 @@ const ACTS={
   'got-it':()=>{introAck=true;S.seen=true;showIntro=false;aboutOpen=false;persist();render();window.scrollTo(0,0)},
   'show-intro':()=>{showIntro=true;render();window.scrollTo(0,0)},
   redo:()=>{refreshSteps();const i=flow.steps.findIndex(x=>x.k==='trig');flow.i=Math.max(0,i);render();window.scrollTo(0,0)},
-  toggle:(v,k)=>{const s=flow.steps[flow.i],a=arr(flow.data[k]).slice(),g=(s.g||[]).find(x=>x.k===k),mx=(g&&g.max)||s.max||3;const i=a.indexOf(v);if(i>=0)a.splice(i,1);else if(k==='more'&&v===GOODTX){a.length=0;a.push(v)}else{if(k==='more'){const j=a.indexOf(GOODTX);if(j>=0)a.splice(j,1)}if(a.length>=mx)a.shift();a.push(v)}flow.data[k]=a;render();if(isNS(v)&&a.includes(v))setTimeout(()=>{const n=$('#ns-'+k);if(n)n.focus()},60);if(k==='fam'&&a.length===1){const at=flow.i;setTimeout(()=>{if(flow&&flow.i===at)advance()},220)}},
+  toggle:(v,k)=>{const s=flow.steps[flow.i],a=arr(flow.data[k]).slice(),g=(s.g||[]).find(x=>x.k===k),mx=(g&&g.max)||s.max||3;const i=a.indexOf(v);if(i>=0)a.splice(i,1);else if(k==='more'&&v===GOODTX){a.length=0;a.push(v)}else{if(k==='more'){const j=a.indexOf(GOODTX);if(j>=0)a.splice(j,1)}if(a.length>=mx)a.shift();a.push(v)}flow.data[k]=a;render();if(isNS(v)&&a.includes(v))setTimeout(()=>{const n=$('#ns-'+k);if(n)n.focus()},60);},
   'more-feel':()=>{flow.data.moreFeel=true;refreshSteps();render()},
   next:()=>{sooReady=moveOk=false;advance()},skip:()=>{sooReady=moveOk=false;advance()},
   'asm-edit':()=>{const i=flow.steps.findIndex(x=>x.k==='notes');if(i>=0){flow.i=i;render();window.scrollTo(0,0)}},
@@ -3585,7 +3630,7 @@ const ACTS={
   dailyu:v=>{if(needId())return;const key=yKey(),o=S.daily[key]||(S.daily[key]={});o.u=new Date().toISOString();o.who=S.id;let a=(o.us||[]).slice();if(v==='None')a=a.includes('None')?[]:['None'];else{a=a.filter(x=>x!=='None');const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{a.push(v);if(USEX[v])a=a.filter(x=>x!==USEX[v])}}o.us=a;cleanDay(key);persist();render()},
   dweek:v=>{dWeek=Math.max(0,Math.min(12,dWeek+(+v)));render()},
   enact:v=>{S.enact=v==='1';persist();render()},
-  wipe:()=>{if(!confirmWipe){confirmWipe=true;render();return}S.entries=DEMO?sampleEntries():[];S.pulses=DEMO?samplePulses():[];S.flagsLog=[];S.daily={};S.acts=[];S.fb=[];S.id='';S.pname='';S.enact=true;confirmWipe=false;try{localStorage.removeItem(KEY)}catch(e){}render();toast('Entries deleted')},
+  wipe:()=>{if(!confirmWipe){confirmWipe=true;render();return}S.entries=DEMO?sampleEntries():[];S.pulses=DEMO?samplePulses():[];S.flagsLog=[];S.daily={};S.acts=[];S.calms=[];S.fb=[];S.id='';S.pname='';S.enact=true;confirmWipe=false;try{localStorage.removeItem(KEY)}catch(e){}render();toast('Entries deleted')},
   copy:()=>{
     const days=S.range,end=new Date();end.setHours(24,0,0,0);const start=+end-days*DAY;
     const list=S.entries.filter(e=>{const t=+new Date(e.t);return t>=start&&t<+end}).sort((a,b)=>new Date(a.t)-new Date(b.t));
