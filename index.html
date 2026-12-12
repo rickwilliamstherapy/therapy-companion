@@ -1659,15 +1659,16 @@ function h988(){return `<div class="safety" role="region" aria-label="Help with 
 
 /* ---------- Safety Check: relationship and home safety (app's own wording, not a standardized instrument) ---------- */
 const SVQ={svd:'Are you in danger right now?',sv1:'In the past year, has someone close to you hit, shoved, or physically hurt you?',sv2:'Are you afraid of someone you live with, date, or used to?',sv3:'Has someone pushed you into sexual things you did not want?',sv4:'Does someone control your money, your phone, or who you see?',sv5:'Is it happening more often, or getting worse?',sv6:'Have they ever choked you or squeezed your neck?',sv7:'Do they have a gun, or have they threatened you with a weapon?',sv8:'Have they threatened to kill you, themselves, or your kids?',sv9:'Have you left recently, or are you planning to leave?',sv10:'Do you think they could seriously hurt or kill you?',sv11:'Are there kids in the home?',sv12:'Have the kids been hurt, threatened, or seen it happen?'};
-const SVL={svd:'In danger right now',sv1:'Physically hurt by someone close (past year)',sv2:'Afraid of a partner, ex or household member',sv3:'Pushed into unwanted sexual acts',sv4:'Someone controls money, phone or contacts',sv5:'Getting more frequent or worse',sv6:'Choking or neck squeezing',sv7:'Gun in the home or weapon threat',sv8:'Threats to kill (client, self or kids)',sv9:'Recently left or planning to leave',sv10:'Believes they could be seriously hurt or killed',sv11:'Kids in the home',sv12:'Kids hurt, threatened or witnessed it'};
+const SVL={svd:'In danger right now (from someone)',sv1:'Physically hurt by someone close (past year)',sv2:'Afraid of a partner, ex or household member',sv3:'Pushed into unwanted sexual acts',sv4:'Someone controls money, phone or contacts',sv5:'Getting more frequent or worse',sv6:'Choking or neck squeezing',sv7:'Gun in the home or weapon threat',sv8:'Threats to kill (client, self or kids)',sv9:'Recently left or planning to leave',sv10:'Believes they could be seriously hurt or killed',sv11:'Kids in the home',sv12:'Kids hurt, threatened or witnessed it'};
 const SVHI=['sv6','sv7','sv8','sv10'];
-const SVLV={urgent:'IN DANGER RIGHT NOW',high:'High danger signs',concern:'Safety concerns',none:'No concerns reported'};
+const SVLV={urgent:'IN DANGER RIGHT NOW',self:'Might hurt themselves',high:'High danger signs',concern:'Safety concerns',none:'No concerns reported'};
 const DVRISK=/\b(hit|hits|hitting|punch\w*|slap\w*|chok\w*|strangl\w*|kick(ed|s|ing)?\s+me|beat\s+me|beats\s+me|shov\w*|push(ed|es)?\s+me|threat\w*|gun|knife|weapon|abus\w*|rape\w*|forced\s+me|afraid\s+of\s+(him|her|them)|scared\s+of\s+(him|her|them)|hurt\s+me|hurts\s+me|kill\s+me)\b/i;
-function svLevel(d){if(d.svd==='yes')return 'urgent';if(SVHI.some(k=>d[k]==='yes'))return 'high';if(['sv1','sv2','sv3','sv4','sv5','sv9','sv12'].some(k=>d[k]==='yes'))return 'concern';return 'none'}
+function svLevel(d){if(d.svd==='self')return 'self';if(d.svd==='yes')return 'urgent';if(SVHI.some(k=>d[k]==='yes'))return 'high';if(['sv1','sv2','sv3','sv4','sv5','sv9','sv12'].some(k=>d[k]==='yes'))return 'concern';return 'none'}
 const reqSteps=d=>{const n=TX.name,a=[{k:'req',type:'opt',lbl:'Your therapist',t:'Do you want '+n+' to get help for you?',s:'Use this if you cannot call or talk out loud.',o:[['Yes, call 911 for me','911'],['Yes, call or text me','call'],['Just let them know','info'],['No, not now','none']]}];if(d.req&&d.req!=='none')a.push({k:'cb',type:'opt',lbl:'Your therapist',t:'Is it safe for '+n+' to contact you?',s:'',o:[['Calling is okay','call'],['Text only','text'],['Do not contact me','none']]});return a};
 function safeSteps(d){
-  const q=k=>({k,type:'opt',lbl:'Safety Check',t:SVQ[k],s:k==='svd'?'Is someone hurting you, threatening you, or about to?':'',o:YN});
-  const st=[q('svd')];
+  const q=k=>({k,type:'opt',lbl:'Safety Check',t:SVQ[k],s:'',o:YN});
+  const st=[{k:'svd',type:'opt',lbl:'Safety Check',t:'Are you in danger right now?',s:'Pick the one that fits.',o:[['Yes, someone is hurting or threatening me','yes'],['I might hurt myself','self'],['No, I am not in danger right now','no']]}];
+  if(d.svd==='self'){st.push(...asqSteps(d));return st}
   if(d.svd==='yes'){if(S.client)st.push(...reqSteps(d));return st}
   st.push(q('sv1'),q('sv2'),q('sv3'),q('sv4'));
   if(['sv1','sv2','sv3','sv4'].some(k=>d[k]==='yes')){st.push(q('sv5'),q('sv6'),q('sv7'),q('sv8'),q('sv9'),q('sv10'),q('sv11'));if(d.sv11==='yes')st.push(q('sv12'));if(S.client)st.push(...reqSteps(d))}
@@ -1693,7 +1694,7 @@ function alertMsg(kind,o,req,now){
     if(y.length)L.push('YES: '+y.map(k=>SVL[k]).join('; '));if(nn.length)L.push('No: '+nn.map(k=>SVL[k]).join('; '));
   }else{
     L.push('Type: Suicide or self-harm safety','From: '+(o.src||'App'));
-    if(o.hurt)L.push('Chose the urge: Hurt myself');if(o.level!=null)L.push('Distress: '+o.level+' of 10');
+    if(o.hurt)L.push(/Safety Check/.test(o.src||'')?'Said: I might hurt myself':'Chose the urge: Hurt myself');if(o.level!=null)L.push('Distress: '+o.level+' of 10');
     if(o.p9!=null)L.push('PHQ-9 item 9 (thoughts of death or self-harm): '+o.p9+' of 3');
     const as=[1,2,3,4,5].filter(i=>o['asq'+i]!=null);if(as.length)L.push('ASQ: '+as.map(i=>ASQS[i-1]+': '+(o['asq'+i]==='yes'?'YES':'no')).join('; '));
     if(o.asqR)L.push('ASQ result: '+(ASQL[o.asqR]||o.asqR));
@@ -1714,6 +1715,8 @@ const suiSnap=(o,src)=>({id:o.id,t:o.t,ts:o.ts,src,hurt:has(o,'urge','Hurt mysel
 function alertPDF(txt){const P=PDF(),GRAY=[104,92,112];pdfHead(P,'Safety Report','Self-reported safety answers, time-stamped');P.sety(102);txt.split('\n').forEach(l=>P.para(l,10.5,/^(SAFETY|REQUEST|Level|YES)/.test(l),/^(SAFETY|REQUEST)/.test(l)?[170,50,40]:null,{gap:5}));P.para('Built on the client device from answers the client entered. Times come from the device clock. The record code changes if any line above is changed.',8.8,false,GRAY,{gap:4});return P.build([LEGAL_SHORT,'My Pocket Therapy Companion  |  '+TX.disc])}
 function doneSafe(){
   const o=(S.safes||[]).find(x=>x.id===flow.safeId)||{lv:'none',a:{}},lv=o.lv,a=o.a||{};
+  if(lv==='self'){const sn={id:o.id,t:o.t,ts:o.ts,src:'Safety Check (chose: I might hurt myself)',hurt:true,asq1:a.asq1,asq2:a.asq2,asq3:a.asq3,asq4:a.asq4,asq5:a.asq5,asqR:a.asqR};
+    return `<section class="safedone"><h1>${a.asq5==='yes'?'Please Reach Out Now':'You Are Not Alone'}</h1>${alertCard('sui',sn)}${h988s()}<button class="btn" data-act="finish">Done</button></section>`}
   if(lv==='none')return `<section><div class="doneart">${ART.check}</div><h1>Thank You for Checking</h1><p class="sub">Nothing you answered points to danger right now. This check is always in Get Help.</p>${dvStrip()}<p class="muted" style="font-size:14px;margin:0 0 14px">The Hotline has trained advocates, not police. Free, private, 24/7.</p><button class="btn" data-act="finish">Done</button></section>`;
   const H={urgent:['Get Safe Now','If you can, call 911. If you cannot talk, use the button below.'],high:['This Could Be Dangerous','Choking, weapons and threats to kill are serious warning signs. You do not have to handle this alone.'],concern:['You Deserve to Be Safe','An advocate can help you make a safety plan. Free and private.']}[lv];
   const kids=a.sv12==='yes'?'<p style="margin:0 0 10px;font-size:15px"><b>Your kids matter here too.</b> An advocate can help you plan for them.</p>':'';
@@ -2157,7 +2160,7 @@ function flowHTML(){
   let pre='';
   if(flow.kind==='pulse'&&flagged(d))pre=s.type==='recap'?safetyHTML('If you are thinking about suicide, get help now'):csafe();
   if(flow.kind==='rel'&&flow.i===1)pre=softBanner(d);
-  if(flow.kind==='safe')pre=dvStrip();
+  if(flow.kind==='safe')pre=d.svd==='self'&&/^asq/.test(s.k)?(s.k==='asq1'?h988s():csafe()):dvStrip();
   if(flow.kind==='checkin'){const T=d.level==null?2:tierOf(d.level);if(d.sh==='yes'||d.asq5==='yes')pre=csafe();else if(['asq1','asq2','asq3','asq4'].some(k=>d[k]==='yes')&&!/^asq/.test(s.k))pre=csafe();else if(T===4&&flow.i===1)pre=csafe();if(/^asq/.test(s.k))pre=(s.k==='asq1'&&flow.kind==='checkin')?h988s():csafe()}
   if(asking){body=`<p style="margin:0 0 8px">Slow breathing and checking in with your body calm your nervous system. Even one minute helps, and you can do it quietly, even at work.</p><p class="muted" style="margin:0 0 16px">It is your choice. Your check-in is saved either way${PUB()?'':', and your therapist will see it'}.</p>`;foot=`<button class="btn big" data-act="opt-no">Okay, I will try it</button><button class="btn ghost" data-act="opt-yes">Not right now</button>`}
   else if(['skill','oa','cons'].includes(s.type)&&!s.skip)foot+=`<button class="back optout" data-act="opt-ask" data-v="${s.k}">I don't have time right now</button>`;
@@ -2576,7 +2579,7 @@ function entryHTML(e){
   return `<div class="en">${head}<p>${esc((e.feel||[]).join(', ')||'No feelings tagged')}${bodyStr(e)?` · felt in ${esc(bodyStr(e).toLowerCase())}`:''}${e.area?` · ${esc(e.area)}`:''}</p>
     <p class="muted" style="font-size:14px">${[e.prof?'Pattern: '+e.prof:'',e.flash?'First flash: '+e.flash:'',e.mean?'Meant: '+e.mean:'',e.facts?'Fits the situation? '+e.facts:'',e.under?'Underneath: '+e.under:'',e.need?'Needed: '+e.need:'',e.care?'Next: '+e.care:'',e.urge?'Urge: '+e.urge:'',(e.skills||[]).length?'Skills: '+e.skills.map(k=>SK[k]?SK[k].t:k).join(', then '):'',e.helped?'What helped: '+e.helped:'',arr(e.widen).length?'Another way to see it: '+arr(e.widen).join('; '):'',arr(e.step).length?'Small step: '+arr(e.step).join('; '):''].filter(Boolean).map(esc).join(' · ')}</p>${whatHTML(e)}${e.flags&&e.flags.length?`<p><span class="pill hi">Flag</span> ${esc(e.flags.map(f=>FL[f]).join('; '))}</p>`:''}${e.bring?'<p><span class="pill mid">Marked for session</span></p>':''}</div>`;
 }
-function asqAll(){return real(S.pulses).filter(p=>p.asq1!=null).map(p=>({t:p.t,r:asqRes(p),p,src:'Mood check'})).concat(real(S.entries).filter(e=>e.asq1!=null).map(e=>({t:e.t,r:asqRes(e),p:e,src:'Check-in (tapped Hurt myself)'}))).sort((a,b)=>new Date(b.t)-new Date(a.t))}
+function asqAll(){return real(S.pulses).filter(p=>p.asq1!=null).map(p=>({t:p.t,r:asqRes(p),p,src:'Mood check'})).concat(real(S.entries).filter(e=>e.asq1!=null).map(e=>({t:e.t,r:asqRes(e),p:e,src:'Check-in (tapped Hurt myself)'}))).concat((S.safes||[]).filter(x=>x.a&&x.a.asq1!=null).map(x=>({t:x.t,r:asqRes(x.a),p:Object.assign({t:x.t},x.a),src:'Safety Check (I might hurt myself)'}))).sort((a,b)=>new Date(b.t)-new Date(a.t))}
 function fullsAll(){return real(S.pulses).filter(p=>phq9Of(p)!=null||gad7Of(p)!=null).sort((a,b)=>new Date(b.t)-new Date(a.t))}
 function phq4Avg(from,to){const L=real(S.pulses).filter(p=>{const t=+new Date(p.t);return t>=from&&t<to&&phq4Of(p)!=null});return L.length?{v:L.reduce((a,p)=>a+phq4Of(p),0)/L.length,n:L.length}:null}
 function measuresCard(){
@@ -3588,7 +3591,7 @@ function finalize(){
     const o={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id};['help','pace','heard','say'].forEach(k=>{if(d[k])o[k]=typeof d[k]==='string'?d[k].trim():d[k]});['more','works','block'].forEach(k=>{if(arr(d[k]).length)o[k]=arr(d[k])});
     if(o.help||o.pace||o.heard||o.more||o.works||o.block||o.say){S.fb=(S.fb||[]).concat(o);flow.fbId=o.id}
   }else if(flow.kind==='safe'){
-    const a={};Object.keys(SVQ).forEach(k=>{if(d[k])a[k]=d[k]});
+    const a={};Object.keys(SVQ).concat(['asq1','asq2','asq3','asq4','asq5']).forEach(k=>{if(d[k])a[k]=d[k]});if(a.asq1)a.asqR=asqRes(a);
     const o={id:Date.now(),t:flow.t,ts:new Date().toISOString(),tz:TZ,who:S.id,a,lv:svLevel(d),req:d.req!=null?String(d.req):'',cb:d.cb||'',src:flow.src||''};
     S.safes=(S.safes||[]).concat(o);flow.safeId=o.id;
   }else{
