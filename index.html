@@ -1664,14 +1664,14 @@ const SVHI=['sv6','sv7','sv8','sv10'];
 const SVLV={urgent:'IN DANGER RIGHT NOW',self:'Might hurt themselves',high:'High danger signs',concern:'Safety concerns',none:'No concerns reported'};
 const DVRISK=/\b(hit|hits|hitting|punch\w*|slap\w*|chok\w*|strangl\w*|kick(ed|s|ing)?\s+me|beat\s+me|beats\s+me|shov\w*|push(ed|es)?\s+me|threat\w*|gun|knife|weapon|abus\w*|rape\w*|forced\s+me|afraid\s+of\s+(him|her|them)|scared\s+of\s+(him|her|them)|hurt\s+me|hurts\s+me|kill\s+me)\b/i;
 function svLevel(d){if(d.svd==='self')return 'self';if(d.svd==='yes')return 'urgent';if(SVHI.some(k=>d[k]==='yes'))return 'high';if(['sv1','sv2','sv3','sv4','sv5','sv9','sv12'].some(k=>d[k]==='yes'))return 'concern';return 'none'}
-const reqSteps=d=>{const n=TX.name,a=[{k:'req',type:'opt',lbl:'Your therapist',t:'Do you want '+n+' to get help for you?',s:'Use this if you cannot call or talk out loud.',o:[['Yes, call 911 for me','911'],['Yes, call or text me','call'],['Just let them know','info'],['No, not now','none']]}];if(d.req&&d.req!=='none')a.push({k:'cb',type:'opt',lbl:'Your therapist',t:'Is it safe for '+n+' to contact you?',s:'',o:[['Calling is okay','call'],['Text only','text'],['Do not contact me','none']]});return a};
+const reqSteps=d=>[{k:'req',type:'opt',lbl:'Your therapist',t:'Should your therapist call 911 for you?',s:'Either way, your therapist gets a report.',o:[['Yes, call 911 for me','911'],['No, just let my therapist know','info']]}];
 function safeSteps(d){
   const q=k=>({k,type:'opt',lbl:'Safety Check',t:SVQ[k],s:'',o:YN});
   const st=[{k:'svd',type:'opt',lbl:'Safety Check',t:'Are you in danger right now?',s:'Pick the one that fits.',o:[['Yes, someone is hurting or threatening me','yes'],['I might hurt myself','self'],['No, I am not in danger right now','no']]}];
   if(d.svd==='self'){st.push(...asqSteps(d));return st}
   if(d.svd==='yes'){if(S.client)st.push(...reqSteps(d));return st}
   st.push(q('sv1'),q('sv2'),q('sv3'),q('sv4'));
-  if(['sv1','sv2','sv3','sv4'].some(k=>d[k]==='yes')){st.push(q('sv5'),q('sv6'),q('sv7'),q('sv8'),q('sv9'),q('sv10'),q('sv11'));if(d.sv11==='yes')st.push(q('sv12'));if(S.client)st.push(...reqSteps(d))}
+  if(['sv1','sv2','sv3','sv4'].some(k=>d[k]==='yes')){st.push(q('sv5'),q('sv6'),q('sv7'),q('sv8'),q('sv9'),q('sv10'),q('sv11'));if(d.sv11==='yes')st.push(q('sv12'));if(S.client&&SVHI.some(k=>d[k]==='yes'))st.push(...reqSteps(d))}
   return st;
 }
 function dvStrip(){return '<div class="csafe dvs" role="region" aria-label="Get help now"><a href="tel:911" target="_blank" rel="noopener"><b>911</b><span>Emergency</span></a><a href="tel:+18007997233" target="_blank" rel="noopener"><b>Hotline</b><span>Call</span></a><a href="sms:88788?&body=START" target="_blank" rel="noopener"><b>Text</b><span>START</span></a></div>'}
@@ -1683,7 +1683,7 @@ function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++)
 const fullStamp=d=>{const x=new Date(d);return x.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'})};
 const ASQS=['Wished they were dead (past few weeks)','Felt they or family would be better off if they were dead (past few weeks)','Thoughts about killing themselves (past week)','Ever tried to kill themselves','Thoughts of killing themselves RIGHT NOW'];
 function alertMsg(kind,o,req,now){
-  const RQ={'911':'PLEASE CALL 911 FOR ME','call':'Please call or text me','info':'Letting you know. No action requested.','none':'Sharing my answers. No help requested.'};
+  const RQ={'911':'PLEASE CALL 911 FOR ME','call':'Please call or text me','info':'Just letting you know what is going on.','none':'Sharing my answers. No help requested.'};
   const CB={call:'Calling me is okay',text:'Text only, do not call',none:'Do not contact me'};
   const L=['SAFETY ALERT - My Pocket Therapy Companion','REQUEST: '+(RQ[req]||RQ.none)];
   if(kind==='dv'){const a=o.a||{};
@@ -1707,9 +1707,9 @@ function alertCard(kind,o){
   if(!S.client||PUB())return '';alertCtx={kind,o};const n='your therapist',N='Your therapist',last=(S.alerts||[]).filter(a=>a.ref===o.id&&a.kind===kind).slice(-1)[0];
   const sent=last?`<p class="muted" style="font-size:13px;margin:6px 0 0">Messages opened at ${new Date(last.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}. Did not send? Tap again.</p>`:'';
   const note=`<p class="muted" style="font-size:13px;margin:6px 0 0">Opens your Messages filled in. Tap send. ${N} may not see it right away.</p>`;
-  if(kind==='dv'){const r=o.req||'none',lab=r==='911'?'Send: please call 911 for me':r==='call'?'Send: please call or text me':'Send my answers to '+n;
+  if(kind==='dv'){const r=o.req||'none',lab=r==='911'?'Send: please call 911 for me':'Send my answers to '+n;
     return `<div class="acard"><button class="btn big alertb" data-act="alert-send" data-v="${r}">${lab}</button>${last?sent:note}</div>`}
-  return `<div class="acard"><p class="eyebrow" style="margin:0 0 6px">Tell your therapist now</p><button class="btn alertb" data-act="alert-send" data-v="911">Please call 911 for me</button><div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="flex:1" data-act="alert-send" data-v="call">Call or text me</button><button class="btn ghost" style="flex:1" data-act="alert-send" data-v="info">Just let them know</button></div>${last?sent:note}</div>`;
+  return `<div class="acard"><p class="eyebrow" style="margin:0 0 6px">Tell your therapist now</p><button class="btn alertb" data-act="alert-send" data-v="911">Please call 911 for me</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="alert-send" data-v="info">Just let my therapist know</button>${last?sent:note}</div>`;
 }
 const suiSnap=(o,src)=>({id:o.id,t:o.t,ts:o.ts,src,hurt:has(o,'urge','Hurt myself'),level:o.level,p9:o.fp9!=null?o.fp9:o.p9,asq1:o.asq1,asq2:o.asq2,asq3:o.asq3,asq4:o.asq4,asq5:o.asq5,asqR:o.asqR||(o.asq1!=null?asqRes(o):'')});
 function alertPDF(txt){const P=PDF(),GRAY=[104,92,112];pdfHead(P,'Safety Report','Self-reported safety answers, time-stamped');P.sety(102);txt.split('\n').forEach(l=>P.para(l,10.5,/^(SAFETY|REQUEST|Level|YES)/.test(l),/^(SAFETY|REQUEST)/.test(l)?[170,50,40]:null,{gap:5}));P.para('Built on the client device from answers the client entered. Times come from the device clock. The record code changes if any line above is changed.',8.8,false,GRAY,{gap:4});return P.build([LEGAL_SHORT,'My Pocket Therapy Companion  |  '+TX.disc])}
@@ -3617,6 +3617,7 @@ const ACTS={
   'try-sk':v=>{if(run)endRun(false);flow.data.trySk=flow.data.trySk===v?null:v;sooReady=moveOk=false;render()},
   'lvl-go':v=>{flow.data.inv1=v;advance()},
   pick:(v,k)=>{const s=flow.steps[flow.i];
+    if(flow.kind==='safe'&&k==='req'){flow.data.req=v;advance();if(alertCtx&&alertCtx.kind==='dv')ACTS['alert-send'](v);return}
     if(k==='relgo'&&v==='rel'){ACTS['start-rel']();return}
     flow.data[k]=s.type==='scale'?+v:(s.type==='opt'&&/^\d+$/.test(v))?+v:v;render();
     if(s.type==='scale'&&/^r\d$/.test(s.k)&&flow.kind==='checkin')toast('Noted. More exercises are in Calm any time.');
