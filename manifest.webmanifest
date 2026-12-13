@@ -1,6 +1,6 @@
 {
   "name": "My Pocket Therapy Companion",
-  "short_name": "My Pocket",
+  "short_name": "My Pocket Therapy Companion",
   "description": "A journaling companion for reflection between therapy sessions.",
   "scope": "./",
   "display": "standalone",
