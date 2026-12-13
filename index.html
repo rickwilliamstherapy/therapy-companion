@@ -884,7 +884,7 @@ textarea.ta{field-sizing:content;min-height:4.5em;max-height:60vh}
 .sub988{color:#A8473A!important;font-weight:700;text-decoration:underline}
 .dvs a:nth-child(2),.dvs a:nth-child(3){background:#5E3E85}
 .acard{background:#FBEAE6;border:1.5px solid #A8473A;border-radius:16px;padding:12px;margin:0 0 12px}
-.alertb{background:#A8473A!important;border-color:#A8473A!important;color:#fff!important;width:100%}
+.alertb{background:#A8473A!important;border-color:#A8473A!important;color:#fff!important;width:100%;line-height:1.2;padding:12px 16px;text-align:center;outline:none}
 .qexit{margin-left:auto;background:#3a3340;color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:36px}
 .soffer{margin:0 0 12px}
 .sfc{margin:0 0 8px;color:#A8473A;font-weight:700;font-size:15px}
@@ -1707,7 +1707,7 @@ function alertCard(kind,o){
   if(!S.client||PUB())return '';alertCtx={kind,o};const n='your therapist',N='Your therapist',last=(S.alerts||[]).filter(a=>a.ref===o.id&&a.kind===kind).slice(-1)[0];
   const sent=last?`<p class="muted" style="font-size:13px;margin:6px 0 0">Messages opened at ${new Date(last.t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}. Did not send? Tap again.</p>`:'';
   const note=`<p class="muted" style="font-size:13px;margin:6px 0 0">Opens your Messages filled in. Tap send. ${N} may not see it right away.</p>`;
-  if(kind==='dv'){const r=o.req||'none',lab=r==='911'?'Send: please call 911 for me':'Send my answers to '+n;
+  if(kind==='dv'){const r=o.req||'none',lab=r==='911'?'Please call 911 for me':'Send to '+n;
     return `<div class="acard"><button class="btn big alertb" data-act="alert-send" data-v="${r}">${lab}</button>${last?sent:note}</div>`}
   return `<div class="acard"><p class="eyebrow" style="margin:0 0 6px">Tell your therapist now</p><button class="btn alertb" data-act="alert-send" data-v="911">Please call 911 for me</button><button class="btn ghost" style="width:100%;margin-top:8px" data-act="alert-send" data-v="info">Just let my therapist know</button>${last?sent:note}</div>`;
 }
