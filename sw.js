@@ -1,27 +1,31 @@
 // My Pocket Therapy Companion: offline support.
 // Network first: when online, people always get the newest version you uploaded.
 // When offline, the last saved copy opens instead.
-const CACHE = 'mypocket-v27';
+const CACHE = 'mypocket-v28';
 const VOICE = 'mypocket-voice';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))).then(() => caches.open(VOICE)).then(c => c.keys().then(ks => Promise.all(ks.filter(k => !/(woman-4|man-4)\.bin$/.test(k.url)).map(k => c.delete(k))))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))).then(() => caches.open(VOICE)).then(c => c.keys().then(ks => Promise.all(ks.filter(k => !/(woman-4\.bin|man-4\.bin|river-1\.html|fly-1\.html)$/.test(k.url)).map(k => c.delete(k))))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // The recorded voices are large and never change, so they download once and then open from the phone.
-  if (/\/voice-[a-z]+-\d+\.bin$/.test(new URL(req.url).pathname)) {
+  // The games and recorded voices are large, and a new version always gets a new name, so they download once and then open from the phone.
+  if (/\/(voice-[a-z]+-\d+\.bin|game-[a-z]+-\d+\.html)$/.test(new URL(req.url).pathname)) {
     e.respondWith(caches.open(VOICE).then(c => c.match(req.url).then(hit => hit || fetch(req).then(res => { if (res && res.ok) c.put(req.url, res.clone()); return res; }))));
     return;
   }
-  e.respondWith(
-    fetch(req, {cache: 'no-store'}).then(res => {
-      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-      return res;
-    }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
-  );
+  // Everything else: ask for the newest copy. The server answers "not changed" in a few bytes when it is the same.
+  // On a weak signal, open the saved copy after 3.5 seconds and finish the update quietly for next time.
+  const fresh = fetch(req, {cache: 'no-cache'}).then(res => {
+    if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  });
+  const saved = () => caches.match(req).then(r => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined));
+  const slow = new Promise(ok => setTimeout(ok, 3500)).then(saved).then(r => r || fresh);
+  e.waitUntil(fresh.catch(() => {}));
+  e.respondWith(Promise.race([fresh, slow]).catch(() => saved().then(r => r || Response.error())));
 });
