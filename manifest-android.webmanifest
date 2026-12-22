@@ -1,0 +1,36 @@
+{
+  "start_url": "./",
+  "id": "./",
+  "name": "My Pocket Therapy Companion",
+  "short_name": "My Pocket Therapy Companion",
+  "description": "A journaling companion for reflection between therapy sessions.",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F7EF",
+  "theme_color": "#F4F7EF",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-android-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-android-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
