@@ -1,7 +1,7 @@
 // My Pocket Therapy Companion: offline support.
 // Network first: when online, people always get the newest version you uploaded.
 // When offline, the last saved copy opens instead.
-const CACHE = 'mypocket-v18';
+const CACHE = 'mypocket-v20';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
