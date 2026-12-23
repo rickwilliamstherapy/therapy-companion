@@ -1,7 +1,7 @@
 // My Pocket Therapy Companion: offline support.
 // Network first: when online, people always get the newest version you uploaded.
 // When offline, the last saved copy opens instead.
-const CACHE = 'mypocket-v44';
+const CACHE = 'mypocket-v46';
 const VOICE = 'mypocket-voice';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 // Nice to have offline. If one is missing the app still installs.
