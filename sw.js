@@ -1,14 +1,16 @@
 // My Pocket Therapy Companion: offline support.
 // Network first: when online, people always get the newest version you uploaded.
 // When offline, the last saved copy opens instead.
-const CACHE = 'mypocket-v36';
+const CACHE = 'mypocket-v38';
 const VOICE = 'mypocket-voice';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// Nice to have offline. If one is missing the app still installs.
+const ART = ['./art-river.webp', './art-fly.webp', './art-clouds.webp'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => Promise.all(ART.map(a => c.add(a).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))).then(() => caches.open(VOICE)).then(c => c.keys().then(ks => Promise.all(ks.filter(k => !/(woman-4\.bin|man-4\.bin|river-4\.html|more-4\.bin|fly-5\.html)$/.test(k.url)).map(k => c.delete(k))))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))).then(() => caches.open(VOICE)).then(c => c.keys().then(ks => Promise.all(ks.filter(k => !/(woman-4\.bin|man-4\.bin|river-4\.html|more-4\.bin|fly-5\.html|clouds-2\.html)$/.test(k.url)).map(k => c.delete(k))))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
