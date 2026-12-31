@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => Promise.all(ART.map(a => c.add(a).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))).then(() => caches.open(VOICE)).then(c => c.keys().then(ks => Promise.all(ks.filter(k => !/(woman-4\.bin|man-4\.bin|river-5\.html|more-4\.bin|fly-5\.html|clouds-6\.html|breathe-6\.html|breathe-sound-4\.bin|bubw-2\.bin|bubm-2\.bin|mindful-1\.html|mindful-sound-1\.bin|mindw-1\.bin|mindm-1\.bin)$/.test(k.url)).map(k => c.delete(k))))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== VOICE).map(k => caches.delete(k)))).then(() => caches.open(VOICE)).then(c => c.keys().then(ks => Promise.all(ks.filter(k => !/(woman-4\.bin|man-4\.bin|river-5\.html|more-4\.bin|fly-5\.html|clouds-6\.html|breathe-7\.html|bubw-2\.bin|bubm-2\.bin|mindful-1\.html|mindful-sound-1\.bin|mindw-1\.bin|mindm-1\.bin)$/.test(k.url)).map(k => c.delete(k))))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;
